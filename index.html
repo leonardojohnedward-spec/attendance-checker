@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Attendance Checker</title>
+
+    <!-- Web App / Tablet Install Meta Tags -->
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Attendance">
+    <meta name="application-name" content="Attendance Checker">
+
+    <!-- Custom Inline SVG App Icon (Indigo rounded square + white clipboard + green checkmark) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='42' y='44' width='96' height='108' rx='14' fill='%23ffffff'/%3E%3Crect x='66' y='30' width='48' height='24' rx='8' fill='%23e0e7ff'/%3E%3Crect x='78' y='36' width='24' height='8' rx='4' fill='%234f46e5'/%3E%3Crect x='58' y='74' width='64' height='8' rx='4' fill='%23e2e8f0'/%3E%3Crect x='58' y='94' width='44' height='8' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='116' cy='124' r='26' fill='%2310b981' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M104 124l8 8 16-17' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='42' y='44' width='96' height='108' rx='14' fill='%23ffffff'/%3E%3Crect x='66' y='30' width='48' height='24' rx='8' fill='%23e0e7ff'/%3E%3Crect x='78' y='36' width='24' height='8' rx='4' fill='%234f46e5'/%3E%3Crect x='58' y='74' width='64' height='8' rx='4' fill='%23e2e8f0'/%3E%3Crect x='58' y='94' width='44' height='8' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='116' cy='124' r='26' fill='%2310b981' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M104 124l8 8 16-17' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+    <!-- Dynamic Self-Contained Web App Manifest -->
+    <script>
+        (function () {
+            const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='42' y='44' width='96' height='108' rx='14' fill='%23ffffff'/%3E%3Crect x='66' y='30' width='48' height='24' rx='8' fill='%23e0e7ff'/%3E%3Crect x='78' y='36' width='24' height='8' rx='4' fill='%234f46e5'/%3E%3Crect x='58' y='74' width='64' height='8' rx='4' fill='%23e2e8f0'/%3E%3Crect x='58' y='94' width='44' height='8' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='116' cy='124' r='26' fill='%2310b981' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M104 124l8 8 16-17' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+            const manifest = {
+                name: "Attendance Checker",
+                short_name: "Attendance",
+                description: "Daily classroom attendance tracker with reports and backups",
+                start_url: ".",
+                display: "standalone",
+                orientation: "any",
+                background_color: "#f8fafc",
+                theme_color: "#4f46e5",
+                icons: [
+                    {
+                        src: svgIcon,
+                        sizes: "any",
+                        type: "image/svg+xml",
+                        purpose: "any maskable"
+                    }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+            const link = document.createElement("link");
+            link.rel = "manifest";
+            link.href = URL.createObjectURL(blob);
+            document.head.appendChild(link);
+        })();
+    </script>
+
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter font from Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .status-btn { transition: all 0.15s ease-in-out; }
+        .status-btn:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Header & Navigation Tab Strip -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Top Row: Brand, Class Switcher, + Add Class -->
+            <div class="flex items-center justify-between py-3 gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path>
+                        </svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Attendance Checker</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">Teacher &amp; Coordinator Dashboard</p>
+                    </div>
+                </div>
+
+                <!-- Class Switcher & Add Class Button -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <label for="groupSwitcher" class="sr-only">Active Class</label>
+                    <select id="groupSwitcher" class="bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-lg px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[140px] sm:max-w-[220px] truncate transition">
+                    </select>
+                    <button type="button" id="btnHeaderAddClass" class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition whitespace-nowrap">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                        <span class="hidden sm:inline">Add Class</span>
+                        <span class="sm:hidden">Add</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24">
+
+        <!-- ================= TAB 1: OVERVIEW ================= -->
+        <section id="tab-overview" class="tab-content space-y-6">
+            <!-- Welcome & Quick Actions Banner -->
+            <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 sm:p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold">Welcome back!</h2>
+                    <p id="overviewSubtitle" class="text-indigo-100 text-sm mt-1">Here is your attendance snapshot across all classes.</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" data-goto="attendance" class="px-4 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 text-sm font-semibold rounded-xl shadow-sm transition">
+                        Take Attendance
+                    </button>
+                    <button type="button" id="btnOverviewAddClass" class="px-4 py-2.5 bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/25 text-white text-sm font-semibold rounded-xl transition">
+                        + Add Class
+                    </button>
+                    <button type="button" data-goto="students" class="px-4 py-2.5 bg-indigo-500/40 hover:bg-indigo-500/60 border border-white/25 text-white text-sm font-semibold rounded-xl transition">
+                        + Add Student
+                    </button>
+                </div>
+            </div>
+
+            <!-- High-Level Stats Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Classes</p>
+                    <p id="ovTotalClasses" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+                    <p class="text-xs text-slate-400 mt-1">Active sections</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Students</p>
+                    <p id="ovTotalStudents" class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">0</p>
+                    <p class="text-xs text-slate-400 mt-1">Across all classes</p>
+                </div>
+                <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-4 sm:p-5 shadow-sm">
+                    <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Today's Rate</p>
+                    <p id="ovTodayRate" class="text-2xl sm:text-3xl font-bold text-emerald-700 mt-2">—</p>
+                    <p id="ovTodayCount" class="text-xs text-emerald-600 mt-1">No marks today</p>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Recorded Days</p>
+                    <p id="ovRecordedDays" class="text-2xl sm:text-3xl font-bold text-indigo-600 mt-2">0</p>
+                    <p class="text-xs text-slate-400 mt-1">Unique attendance dates</p>
+                </div>
+            </div>
+
+            <!-- Class Cards Snapshot & Recent Activity -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900">Your Classes</h3>
+                        <button type="button" data-goto="classes" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Manage all →</button>
+                    </div>
+                    <div id="overviewClassesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+                    <h3 class="text-base font-bold text-slate-900">Recent Activity</h3>
+                    <div id="overviewRecentList" class="space-y-3">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 2: ATTENDANCE (DAILY CHECK) ================= -->
+        <section id="tab-attendance" class="tab-content hidden space-y-6">
+            <!-- Date Picker, Day Status & Quick Actions Bar -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-3 flex-wrap">
+                        <div class="flex items-center gap-2">
+                            <label for="attendanceDate" class="text-sm font-semibold text-slate-700 whitespace-nowrap">Date:</label>
+                            <input type="date" id="attendanceDate" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-medium">
+                        </div>
+                        <button type="button" id="btnToday" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-3 py-2 rounded-lg transition self-start sm:self-auto">
+                            Jump to Today
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <label for="dayStatusSelect" class="text-sm font-semibold text-slate-700 whitespace-nowrap">Day Status:</label>
+                            <select id="dayStatusSelect" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold transition">
+                                <option value="regular">Regular Class</option>
+                                <option value="holiday">Holiday</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" id="btnMarkAllPresent" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+                            Mark All Present
+                        </button>
+                        <button type="button" id="btnClearDay" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                            Clear Day
+                        </button>
+                        <button type="button" id="btnExportDailyCSV" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Export CSV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Optional Day Note / Reason Input (shown for Holiday / Suspended) -->
+                <div id="dayNoteContainer" class="hidden pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label for="dayNoteInput" class="text-xs font-semibold text-slate-600 uppercase tracking-wider whitespace-nowrap">Reason / Note:</label>
+                    <input type="text" id="dayNoteInput" placeholder="e.g., Christmas Day, Typhoon Signal No. 2, No classes" class="flex-1 px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-800">
+                </div>
+            </div>
+
+            <!-- Live Daily Summary Cards -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+                    <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Students</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="statTotal" class="text-2xl sm:text-3xl font-bold text-slate-900">0</span>
+                        <span id="statUnmarked" class="text-xs font-medium text-slate-400">0 unmarked</span>
+                    </div>
+                </div>
+                <div id="cardPresent" class="bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm">
+                    <p class="text-xs font-semibold text-emerald-700 uppercase tracking-wider">Present (P)</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="statPresent" class="text-2xl sm:text-3xl font-bold text-emerald-700">0</span>
+                        <span id="statPresentPct" class="text-xs font-semibold text-emerald-600 bg-emerald-100 px-2 py-0.5 rounded-full">0%</span>
+                    </div>
+                </div>
+                <div id="cardAbsent" class="bg-rose-50 rounded-2xl border border-rose-200 p-4 shadow-sm">
+                    <p class="text-xs font-semibold text-rose-700 uppercase tracking-wider">Absent (A)</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="statAbsent" class="text-2xl sm:text-3xl font-bold text-rose-700">0</span>
+                        <span id="statAbsentPct" class="text-xs font-semibold text-rose-600 bg-rose-100 px-2 py-0.5 rounded-full">0%</span>
+                    </div>
+                </div>
+                <div id="cardLate" class="bg-amber-50 rounded-2xl border border-amber-200 p-4 shadow-sm">
+                    <p class="text-xs font-semibold text-amber-700 uppercase tracking-wider">Late (L)</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="statLate" class="text-2xl sm:text-3xl font-bold text-amber-700">0</span>
+                        <span id="statLatePct" class="text-xs font-semibold text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">0%</span>
+                    </div>
+                </div>
+                <div id="cardExcused" class="bg-blue-50 rounded-2xl border border-blue-200 p-4 shadow-sm col-span-2 sm:col-span-1">
+                    <p class="text-xs font-semibold text-blue-700 uppercase tracking-wider">Excused (E)</p>
+                    <div class="mt-2 flex items-baseline justify-between">
+                        <span id="statExcused" class="text-2xl sm:text-3xl font-bold text-blue-700">0</span>
+                        <span id="statExcusedPct" class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-0.5 rounded-full">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Holiday / Suspended Banner -->
+            <div id="nonClassBanner" class="hidden rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div class="flex items-start sm:items-center gap-3 min-w-0">
+                    <div id="nonClassBannerIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <h3 id="nonClassBannerTitle" class="text-sm sm:text-base font-bold">No Classes Today</h3>
+                        <p id="nonClassBannerNote" class="text-xs sm:text-sm mt-0.5 opacity-90 truncate">Attendance controls are disabled and this date is excluded from reports.</p>
+                    </div>
+                </div>
+                <button type="button" id="btnSwitchRegularClass" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 shadow-sm transition shrink-0">
+                    Switch to Regular Class
+                </button>
+            </div>
+
+            <!-- Search Bar & Student Roster -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+                    <div class="relative w-full sm:w-80">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <input type="text" id="searchStudent" placeholder="Search student name..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </div>
+                    <p id="dailyRosterCount" class="text-xs font-medium text-slate-500">Showing 0 students</p>
+                </div>
+                <div id="dailyRosterList" class="divide-y divide-slate-100"></div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 3: MY CLASSES ================= -->
+        <section id="tab-classes" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-lg font-bold text-slate-900">My Classes</h2>
+                    <p class="text-sm text-slate-500">Create, switch, rename, or remove your classes and sections.</p>
+                </div>
+                <button type="button" id="btnClassesAddClass" class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                    Add Class
+                </button>
+            </div>
+
+            <div id="myClassesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Populated dynamically -->
+            </div>
+        </section>
+
+        <!-- ================= TAB 4: STUDENTS ================= -->
+        <section id="tab-students" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <h2 id="studentsHeaderTitle" class="text-lg font-bold text-slate-900">Students</h2>
+                    <p class="text-sm text-slate-500">Manage the roster for the active class. Names are sorted alphabetically.</p>
+                </div>
+                <span id="studentsCountBadge" class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full self-start sm:self-auto">0 students</span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Add Single & Bulk Paste Forms -->
+                <div class="space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <h3 class="text-sm font-bold text-slate-900">Add Single Student</h3>
+                        <form id="formAddStudent" class="flex flex-col gap-2">
+                            <input type="text" id="newStudentName" placeholder="Last Name, First Name" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                                + Add Student
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Bulk Paste Roster</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Paste one student name per line.</p>
+                        </div>
+                        <textarea id="bulkStudentNames" rows="5" placeholder="Cruz, Elena&#10;Reyes, Marco&#10;Santos, Sofia" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+                        <button type="button" id="btnBulkAdd" class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                            Import List
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Roster List -->
+                <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-200 bg-slate-50/50">
+                        <div class="relative">
+                            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            <input type="text" id="searchStudentsTab" placeholder="Search roster..." class="w-full pl-9 pr-4 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                    </div>
+                    <div id="studentsTabList" class="divide-y divide-slate-100 max-h-[540px] overflow-y-auto">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================= TAB 5: REPORTS ================= -->
+        <section id="tab-reports" class="tab-content hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <h2 id="summaryTitle" class="text-lg font-bold text-slate-900">Cumulative Attendance Report</h2>
+                    <p id="summarySubtitle" class="text-sm text-slate-500">Based on 0 recorded date(s) for this class.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="reportClassFilter" class="bg-slate-50 border border-slate-300 text-slate-800 text-sm font-medium rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    </select>
+                    <button type="button" id="btnExportSummaryCSV" class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Cumulative Summary Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                                <th class="px-4 py-3.5">#</th>
+                                <th class="px-4 py-3.5">Student Name</th>
+                                <th class="px-4 py-3.5 text-center text-emerald-700">Present</th>
+                                <th class="px-4 py-3.5 text-center text-rose-700">Absent</th>
+                                <th class="px-4 py-3.5 text-center text-amber-700">Late</th>
+                                <th class="px-4 py-3.5 text-center text-blue-700">Excused</th>
+                                <th class="px-4 py-3.5 text-right">Attendance Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summaryTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- JSON Backup & Restore Controls -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h3 class="text-base font-bold text-slate-900">Backup &amp; Restore Data</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">All data saves automatically in your browser. Export a JSON backup to move or safeguard your records.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button type="button" id="btnExportJSON" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download JSON
+                    </button>
+                    <label class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl cursor-pointer transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        Restore JSON
+                        <input type="file" id="inputImportJSON" accept=".json" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Fixed Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 shadow-lg" style="padding-bottom: env(safe-area-inset-bottom);" aria-label="Main Tabs">
+        <div class="max-w-6xl mx-auto grid grid-cols-5">
+            <button type="button" data-tab="overview" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] sm:text-xs font-semibold border-t-2 border-indigo-600 text-indigo-600 bg-indigo-50/40 transition">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                <span class="truncate">Overview</span>
+            </button>
+            <button type="button" data-tab="attendance" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] sm:text-xs font-medium border-t-2 border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <span class="truncate">Attendance</span>
+            </button>
+            <button type="button" data-tab="classes" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] sm:text-xs font-medium border-t-2 border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                <span class="truncate">My Classes</span>
+            </button>
+            <button type="button" data-tab="students" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] sm:text-xs font-medium border-t-2 border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <span class="truncate">Students</span>
+            </button>
+            <button type="button" data-tab="reports" class="nav-tab flex flex-col items-center justify-center gap-1 py-2.5 px-1 text-[11px] sm:text-xs font-medium border-t-2 border-transparent text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                <span class="truncate">Reports</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Add Class Modal -->
+    <div id="addClassModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">Add New Class</h3>
+                <button type="button" id="btnCloseAddClass" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition" aria-label="Close modal">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+            <form id="formAddClassModal" class="space-y-4">
+                <div>
+                    <label for="modalClassName" class="block text-sm font-semibold text-slate-700 mb-1">Class Name <span class="text-rose-500">*</span></label>
+                    <input type="text" id="modalClassName" required placeholder="e.g., Grade 5 - Section B" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="modalClassSchedule" class="block text-sm font-semibold text-slate-700 mb-1">Room / Schedule Note <span class="text-slate-400 font-normal">(optional)</span></label>
+                    <input type="text" id="modalClassSchedule" placeholder="e.g., Room 204 • Mon–Fri 8:00 AM" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                </div>
+                <div>
+                    <label for="modalClassStudents" class="block text-sm font-semibold text-slate-700 mb-1">Initial Students <span class="text-slate-400 font-normal">(optional, one name per line)</span></label>
+                    <textarea id="modalClassStudents" rows="4" placeholder="Bautista, Maria&#10;Reyes, Carlo&#10;Santos, Ana" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" id="btnCancelAddClass" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+                    <button type="submit" class="px-5 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl shadow-sm transition">Create Class</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Rename Modal (Reusable for Class or Student) -->
+    <div id="renameModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 id="renameModalTitle" class="text-lg font-bold text-slate-900">Rename</h3>
+            <input type="text" id="renameInput" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelRename" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+                <button type="button" id="btnConfirmRename" class="px-4 py-2 text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition">Save Name</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+            <h3 id="confirmTitle" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+            <p id="confirmMessage" class="text-sm text-slate-600">Are you sure?</p>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="btnCancelConfirm" class="px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+                <button type="button" id="btnProceedConfirm" class="px-4 py-2 text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white rounded-xl transition">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <script>
+        const STORAGE_KEY = 'attendance_checker_app_v1';
+
+        function getTodayISO() {
+            const now = new Date();
+            const offset = now.getTimezoneOffset();
+            return new Date(now.getTime() - (offset * 60 * 1000)).toISOString().split('T')[0];
+        }
+
+        function generateId(prefix = 'id') {
+            return `${prefix}_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
+        }
+
+        function createDefaultState() {
+            const groupId = 'grp_sample_6a';
+            const students = [
+                'Aquino, Gabrielle Santos',
+                'Bautista, Mateo Cruz',
+                'Castillo, Sophia Reyes',
+                'Dela Cruz, Juan Miguel',
+                'Diaz, Andrea Mendoza',
+                'Flores, Liam Villanueva',
+                'Garcia, Isabelle Torres',
+                'Gonzales, Elijah Ramos',
+                'Hernandez, Chloe Navarro',
+                'Mendoza, Rafael Ocampo',
+                'Reyes, Samantha Castro',
+                'Santos, Daniel Bautista'
+            ].map(name => ({ id: generateId('stu'), name }));
+
+            return {
+                activeGroupId: groupId,
+                groups: [
+                    {
+                        id: groupId,
+                        name: 'Grade 6 - Section A',
+                        schedule: 'Room 101 • Mon–Fri 7:30 AM',
+                        students,
+                        records: {},
+                        dayMeta: {}
+                    }
+                ]
+            };
+        }
+
+        function getDayMeta(group, date) {
+            if (!group || !group.dayMeta || !group.dayMeta[date]) {
+                return { status: 'regular', note: '' };
+            }
+            return {
+                status: group.dayMeta[date].status || 'regular',
+                note: group.dayMeta[date].note || ''
+            };
+        }
+
+        function setDayMeta(group, date, status, note = '') {
+            if (!group) return;
+            if (!group.dayMeta) group.dayMeta = {};
+            if (status === 'regular' && !note) {
+                delete group.dayMeta[date];
+            } else {
+                group.dayMeta[date] = { status, note };
+            }
+        }
+
+        function getActiveGroup() {
+            let group = appState.groups.find(g => g.id === appState.activeGroupId);
+            if (!group && appState.groups.length > 0) {
+                group = appState.groups[0];
+                appState.activeGroupId = group.id;
+            }
+            return group;
+        }
+
+        function sortStudents(group) {
+            if (group && Array.isArray(group.students)) {
+                group.students.sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }));
+            }
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[s]);
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'error'
+                ? 'bg-rose-600 text-white'
+                : type === 'info'
+                ? 'bg-slate-800 text-white'
+                : 'bg-emerald-600 text-white';
+
+            toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium pointer-events-auto flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function switchTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.nav-tab').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                btn.classList.toggle('border-indigo-600', isActive);
+                btn.classList.toggle('text-indigo-600', isActive);
+                btn.classList.toggle('bg-indigo-50/40', isActive);
+                btn.classList.toggle('font-semibold', isActive);
+                btn.classList.toggle('border-transparent', !isActive);
+                btn.classList.toggle('text-slate-500', !isActive);
+                btn.classList.toggle('font-medium', !isActive);
+            });
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
+            renderAll();
+        }
+
+        function openConfirm(title, message, onConfirm) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            confirmCallback = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirm() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            confirmCallback = null;
+        }
+
+        function openRenameModal(title, currentName, onSave) {
+            document.getElementById('renameModalTitle').textContent = title;
+            const input = document.getElementById('renameInput');
+            input.value = currentName;
+            renameCallback = onSave;
+            const modal = document.getElementById('renameModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeRenameModal() {
+            const modal = document.getElementById('renameModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            renameCallback = null;
+        }
+
+        function openAddClassModal() {
+            document.getElementById('modalClassName').value = '';
+            document.getElementById('modalClassSchedule').value = '';
+            document.getElementById('modalClassStudents').value = '';
+            const modal = document.getElementById('addClassModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => document.getElementById('modalClassName').focus(), 50);
+        }
+
+        function closeAddClassModal() {
+            const modal = document.getElementById('addClassModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // RENDER FUNCTIONS
+        // ==========================================
+        function renderAll() {
+            renderGroupSwitcher();
+            if (activeTab === 'overview') renderOverview();
+            if (activeTab === 'attendance') renderAttendanceView();
+            if (activeTab === 'classes') renderMyClassesView();
+            if (activeTab === 'students') renderStudentsView();
+            if (activeTab === 'reports') renderReportsView();
+        }
+
+        function renderGroupSwitcher() {
+            const switcher = document.getElementById('groupSwitcher');
+            switcher.innerHTML = appState.groups.map(g =>
+                `<option value="${escapeHTML(g.id)}" ${g.id === appState.activeGroupId ? 'selected' : ''}>${escapeHTML(g.name)}</option>`
+            ).join('');
+        }
+
+        function renderOverview() {
+            const today = getTodayISO();
+            const totalClasses = appState.groups.length;
+            let totalStudents = 0;
+            let todayAttended = 0;
+            let todayMarked = 0;
+            const allDates = new Set();
+            const recentActivity = [];
+
+            appState.groups.forEach(g => {
+                totalStudents += g.students.length;
+                const dateSet = new Set([
+                    ...Object.keys(g.records || {}),
+                    ...Object.keys(g.dayMeta || {})
+                ]);
+
+                dateSet.forEach(date => {
+                    const meta = getDayMeta(g, date);
+                    if (meta.status === 'holiday' || meta.status === 'suspended') {
+                        recentActivity.push({
+                            date,
+                            className: g.name,
+                            groupId: g.id,
+                            dayStatus: meta.status,
+                            dayNote: meta.note,
+                            marked: 0,
+                            total: g.students.length,
+                            present: 0
+                        });
+                        return;
+                    }
+
+                    const dayObj = g.records?.[date];
+                    const vals = Object.values(dayObj || {}).filter(r => r && r.status);
+                    if (vals.length > 0) {
+                        allDates.add(date);
+                        const pCount = vals.filter(r => r.status === 'P' || r.status === 'L').length;
+                        recentActivity.push({
+                            date,
+                            className: g.name,
+                            groupId: g.id,
+                            dayStatus: 'regular',
+                            dayNote: '',
+                            marked: vals.length,
+                            total: g.students.length,
+                            present: pCount
+                        });
+                        if (date === today) {
+                            todayMarked += vals.length;
+                            todayAttended += pCount;
+                        }
+                    }
+                });
+            });
+
+            document.getElementById('ovTotalClasses').textContent = totalClasses;
+            document.getElementById('ovTotalStudents').textContent = totalStudents;
+            document.getElementById('ovRecordedDays').textContent = allDates.size;
+
+            if (todayMarked > 0) {
+                const rate = Math.round((todayAttended / todayMarked) * 100);
+                document.getElementById('ovTodayRate').textContent = `${rate}%`;
+                document.getElementById('ovTodayCount').textContent = `${todayAttended} of ${todayMarked} marked present/late`;
+            } else {
+                document.getElementById('ovTodayRate').textContent = '—';
+                document.getElementById('ovTodayCount').textContent = 'No marks recorded today';
+            }
+
+            // Class Snapshot Cards
+            const grid = document.getElementById('overviewClassesGrid');
+            grid.innerHTML = appState.groups.map(g => {
+                const isActive = g.id === appState.activeGroupId;
+                const todayMeta = getDayMeta(g, today);
+                const todayRec = g.records?.[today] || {};
+                const markedToday = Object.values(todayRec).filter(r => r && r.status).length;
+                let statusLine = markedToday > 0 ? `${markedToday} marked today` : 'Unmarked today';
+                if (todayMeta.status === 'holiday') statusLine = 'Holiday today';
+                if (todayMeta.status === 'suspended') statusLine = 'Suspended today';
+                return `
+                <div class="bg-white rounded-2xl border ${isActive ? 'border-indigo-300 ring-1 ring-indigo-100' : 'border-slate-200'} p-4 shadow-sm flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-slate-900 truncate">${escapeHTML(g.name)}</h4>
+                            ${isActive ? '<span class="text-[11px] font-semibold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full shrink-0">Active</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">${escapeHTML(g.schedule || 'No schedule note')}</p>
+                        <p class="text-xs font-medium text-slate-600 mt-2">${g.students.length} student(s) • ${statusLine}</p>
+                    </div>
+                    <button type="button" data-action="take-att-class" data-group-id="${escapeHTML(g.id)}" class="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 transition">
+                        Take Attendance
+                    </button>
+                </div>`;
+            }).join('');
+
+            // Recent Activity
+            recentActivity.sort((a, b) => b.date.localeCompare(a.date));
+            const recentEl = document.getElementById('overviewRecentList');
+            if (recentActivity.length === 0) {
+                recentEl.innerHTML = `<p class="text-sm text-slate-500">No attendance records yet. Click <strong>Take Attendance</strong> to start!</p>`;
+            } else {
+                recentEl.innerHTML = recentActivity.slice(0, 5).map(item => {
+                    let badge = `<span class="text-xs font-semibold text-emerald-700 bg-emerald-100 px-2.5 py-1 rounded-full shrink-0">${item.present}/${item.marked} P/L</span>`;
+                    if (item.dayStatus === 'holiday') {
+                        badge = `<span class="text-xs font-semibold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-full shrink-0">Holiday</span>`;
+                    } else if (item.dayStatus === 'suspended') {
+                        badge = `<span class="text-xs font-semibold text-rose-700 bg-rose-100 px-2.5 py-1 rounded-full shrink-0">Suspended</span>`;
+                    }
+                    return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(item.className)}</p>
+                            <p class="text-xs text-slate-500 truncate">${escapeHTML(item.date)}${item.dayNote ? ' • ' + escapeHTML(item.dayNote) : ''}</p>
+                        </div>
+                        ${badge}
+                    </div>`;
+                }).join('');
+            }
+        }
+
+        function renderAttendanceView() {
+            const group = getActiveGroup();
+            if (!group) return;
+            sortStudents(group);
+
+            document.getElementById('attendanceDate').value = currentDate;
+            const meta = getDayMeta(group, currentDate);
+            const isNonClassDay = meta.status === 'holiday' || meta.status === 'suspended';
+
+            // Update Day Status Select & Styling
+            const statusSelect = document.getElementById('dayStatusSelect');
+            statusSelect.value = meta.status;
+            statusSelect.className = 'text-sm rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold transition border ';
+            if (meta.status === 'holiday') {
+                statusSelect.className += 'bg-amber-50 border-amber-300 text-amber-800';
+            } else if (meta.status === 'suspended') {
+                statusSelect.className += 'bg-rose-50 border-rose-300 text-rose-800';
+            } else {
+                statusSelect.className += 'bg-slate-50 border-slate-300 text-slate-900';
+            }
+
+            // Show/hide Day Note input
+            const dayNoteContainer = document.getElementById('dayNoteContainer');
+            const dayNoteInput = document.getElementById('dayNoteInput');
+            if (isNonClassDay) {
+                dayNoteContainer.classList.remove('hidden');
+                if (document.activeElement !== dayNoteInput) {
+                    dayNoteInput.value = meta.note || '';
+                }
+            } else {
+                dayNoteContainer.classList.add('hidden');
+            }
+
+            // Disable bulk buttons on non-class days
+            document.getElementById('btnMarkAllPresent').disabled = isNonClassDay;
+            document.getElementById('btnClearDay').disabled = isNonClassDay;
+
+            // Show/hide Non-Class Banner
+            const banner = document.getElementById('nonClassBanner');
+            const bannerIcon = document.getElementById('nonClassBannerIcon');
+            const bannerTitle = document.getElementById('nonClassBannerTitle');
+            const bannerNote = document.getElementById('nonClassBannerNote');
+            if (isNonClassDay) {
+                banner.classList.remove('hidden');
+                if (meta.status === 'holiday') {
+                    banner.className = 'rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm';
+                    bannerIcon.className = 'w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+                    bannerTitle.textContent = `Holiday — No Classes (${currentDate})`;
+                } else {
+                    banner.className = 'rounded-2xl border border-rose-200 bg-rose-50 text-rose-900 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm';
+                    bannerIcon.className = 'w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0';
+                    bannerTitle.textContent = `Classes Suspended (${currentDate})`;
+                }
+                bannerNote.textContent = meta.note
+                    ? `Reason: ${meta.note} • Attendance controls are disabled and this date is excluded from reports.`
+                    : 'Attendance controls are disabled and this date is excluded from reports.';
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const dayRecords = group.records[currentDate] || {};
+            const total = group.students.length;
+            let p = 0, a = 0, l = 0, e = 0;
+            group.students.forEach(s => {
+                const status = dayRecords[s.id]?.status;
+                if (status === 'P') p++;
+                else if (status === 'A') a++;
+                else if (status === 'L') l++;
+                else if (status === 'E') e++;
+            });
+            const unmarked = total - (p + a + l + e);
+            const pct = val => total > 0 ? Math.round((val / total) * 100) + '%' : '0%';
+
+            document.getElementById('statTotal').textContent = total;
+            if (isNonClassDay) {
+                const label = meta.status === 'holiday' ? 'Holiday' : 'Suspended';
+                document.getElementById('statUnmarked').textContent = label;
+                document.getElementById('statPresent').textContent = '—';
+                document.getElementById('statPresentPct').textContent = label;
+                document.getElementById('statAbsent').textContent = '—';
+                document.getElementById('statAbsentPct').textContent = 'N/A';
+                document.getElementById('statLate').textContent = '—';
+                document.getElementById('statLatePct').textContent = 'N/A';
+                document.getElementById('statExcused').textContent = '—';
+                document.getElementById('statExcusedPct').textContent = 'N/A';
+            } else {
+                document.getElementById('statUnmarked').textContent = `${unmarked} unmarked`;
+                document.getElementById('statPresent').textContent = p;
+                document.getElementById('statPresentPct').textContent = pct(p);
+                document.getElementById('statAbsent').textContent = a;
+                document.getElementById('statAbsentPct').textContent = pct(a);
+                document.getElementById('statLate').textContent = l;
+                document.getElementById('statLatePct').textContent = pct(l);
+                document.getElementById('statExcused').textContent = e;
+                document.getElementById('statExcusedPct').textContent = pct(e);
+            }
+
+            const filtered = group.students.filter(s => s.name.toLowerCase().includes(searchQuery.toLowerCase()));
+            document.getElementById('dailyRosterCount').textContent = `Showing ${filtered.length} of ${total} student(s)`;
+
+            const listEl = document.getElementById('dailyRosterList');
+            if (total === 0) {
+                listEl.innerHTML = `<div class="p-10 text-center text-slate-500"><p class="font-medium text-slate-700">No students in this class yet.</p><p class="text-sm mt-1">Go to the <strong>Students</strong> tab to add or paste names.</p></div>`;
+                return;
+            }
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-8 text-center text-slate-500 text-sm">No students matched "${escapeHTML(searchQuery)}".</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map((student, idx) => {
+                const rec = dayRecords[student.id] || { status: '', note: '' };
+                const btnClass = (code, activeClasses) =>
+                    rec.status === code
+                        ? `${activeClasses} ring-2 ring-offset-1 shadow-sm font-bold`
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 font-semibold';
+
+                return `
+                <div class="p-4 transition flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 ${isNonClassDay ? 'opacity-50 bg-slate-50/60' : 'hover:bg-slate-50/80'}" data-student-id="${escapeHTML(student.id)}">
+                    <div class="flex items-center gap-3 min-w-0 flex-1">
+                        <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 text-xs font-semibold flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <span class="font-semibold text-slate-900 truncate">${escapeHTML(student.name)}</span>
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 lg:gap-3 shrink-0">
+                        <div class="grid grid-cols-4 gap-1.5 w-full sm:w-auto">
+                            <button type="button" ${isNonClassDay ? 'disabled' : ''} data-action="set-status" data-status="P" class="status-btn px-3 py-2 rounded-xl text-xs sm:text-sm disabled:cursor-not-allowed ${btnClass('P', 'bg-emerald-600 text-white ring-emerald-500')}">P <span class="hidden sm:inline font-normal opacity-90">Present</span></button>
+                            <button type="button" ${isNonClassDay ? 'disabled' : ''} data-action="set-status" data-status="A" class="status-btn px-3 py-2 rounded-xl text-xs sm:text-sm disabled:cursor-not-allowed ${btnClass('A', 'bg-rose-600 text-white ring-rose-500')}">A <span class="hidden sm:inline font-normal opacity-90">Absent</span></button>
+                            <button type="button" ${isNonClassDay ? 'disabled' : ''} data-action="set-status" data-status="L" class="status-btn px-3 py-2 rounded-xl text-xs sm:text-sm disabled:cursor-not-allowed ${btnClass('L', 'bg-amber-500 text-white ring-amber-400')}">L <span class="hidden sm:inline font-normal opacity-90">Late</span></button>
+                            <button type="button" ${isNonClassDay ? 'disabled' : ''} data-action="set-status" data-status="E" class="status-btn px-3 py-2 rounded-xl text-xs sm:text-sm disabled:cursor-not-allowed ${btnClass('E', 'bg-blue-600 text-white ring-blue-500')}">E <span class="hidden sm:inline font-normal opacity-90">Excused</span></button>
+                        </div>
+                        <input type="text" ${isNonClassDay ? 'disabled' : ''} data-action="set-note" value="${escapeHTML(rec.note || '')}" placeholder="Note (e.g., Sick)" class="w-full sm:w-44 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700 disabled:cursor-not-allowed disabled:bg-slate-100">
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderMyClassesView() {
+            const grid = document.getElementById('myClassesGrid');
+            grid.innerHTML = appState.groups.map(g => {
+                const isActive = g.id === appState.activeGroupId;
+                const recDays = Object.keys(g.records || {}).filter(d => Object.values(g.records[d] || {}).some(r => r && r.status)).length;
+                return `
+                <div class="bg-white rounded-2xl border ${isActive ? 'border-indigo-400 ring-1 ring-indigo-100' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="text-base font-bold text-slate-900 truncate">${escapeHTML(g.name)}</h3>
+                            ${isActive ? '<span class="text-xs font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-0.5 rounded-full shrink-0">Active</span>' : ''}
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1">${escapeHTML(g.schedule || 'No room/schedule note')}</p>
+                        <div class="flex items-center gap-3 mt-3 text-xs font-medium text-slate-600">
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">${g.students.length} student(s)</span>
+                            <span class="bg-slate-100 px-2.5 py-1 rounded-lg">${recDays} day(s) recorded</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" data-action="take-att-class" data-group-id="${escapeHTML(g.id)}" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition">Take Attendance</button>
+                        <button type="button" data-action="select-class" data-group-id="${escapeHTML(g.id)}" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">Switch</button>
+                        <button type="button" data-action="rename-class" data-group-id="${escapeHTML(g.id)}" title="Rename" class="p-2 rounded-xl text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </button>
+                        ${appState.groups.length > 1 ? `
+                        <button type="button" data-action="delete-class" data-group-id="${escapeHTML(g.id)}" title="Delete" class="p-2 rounded-xl text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                        </button>` : ''}
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderStudentsView() {
+            const group = getActiveGroup();
+            if (!group) return;
+            sortStudents(group);
+
+            document.getElementById('studentsHeaderTitle').textContent = `Students — ${group.name}`;
+            document.getElementById('studentsCountBadge').textContent = `${group.students.length} student(s)`;
+
+            const filtered = group.students.filter(s => s.name.toLowerCase().includes(studentsTabSearch.toLowerCase()));
+            const listEl = document.getElementById('studentsTabList');
+
+            if (group.students.length === 0) {
+                listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No students added yet. Use the forms on the left to add names.</div>`;
+                return;
+            }
+            if (filtered.length === 0) {
+                listEl.innerHTML = `<div class="p-8 text-center text-sm text-slate-500">No students match "${escapeHTML(studentsTabSearch)}".</div>`;
+                return;
+            }
+
+            const dates = Object.keys(group.records || {});
+            listEl.innerHTML = filtered.map((s, idx) => {
+                let p = 0, a = 0;
+                dates.forEach(d => {
+                    const st = group.records[d]?.[s.id]?.status;
+                    if (st === 'P') p++;
+                    else if (st === 'A') a++;
+                });
+                return `
+                <div class="flex items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50 transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="text-xs font-semibold text-slate-400 w-6 shrink-0">${idx + 1}.</span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-slate-900 truncate">${escapeHTML(s.name)}</p>
+                            <p class="text-xs text-slate-500">${p} present • ${a} absent</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" data-action="rename-student" data-student-id="${escapeHTML(s.id)}" title="Rename student" class="p-1.5 text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+                        </button>
+                        <button type="button" data-action="delete-student" data-student-id="${escapeHTML(s.id)}" title="Remove student" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function renderReportsView() {
+            const filterSelect = document.getElementById('reportClassFilter');
+            if (!appState.groups.some(g => g.id === reportGroupId)) {
+                reportGroupId = appState.activeGroupId;
+            }
+            filterSelect.innerHTML = appState.groups.map(g =>
+                `<option value="${escapeHTML(g.id)}" ${g.id === reportGroupId ? 'selected' : ''}>${escapeHTML(g.name)}</option>`
+            ).join('');
+
+            const group = appState.groups.find(g => g.id === reportGroupId) || getActiveGroup();
+            if (!group) return;
+            sortStudents(group);
+
+            const recordedDates = Object.keys(group.records || {}).filter(date => {
+                const meta = getDayMeta(group, date);
+                if (meta.status === 'holiday' || meta.status === 'suspended') return false;
+                const dayObj = group.records[date];
+                return dayObj && Object.values(dayObj).some(r => r && r.status);
+            });
+
+            document.getElementById('summaryTitle').textContent = `Cumulative Report — ${group.name}`;
+            document.getElementById('summarySubtitle').textContent = `Based on ${recordedDates.length} regular class date(s) (holidays & suspended days excluded).`;
+            if (group.students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">No students in this class.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = group.students.map((student, idx) => {
+                let p = 0, a = 0, l = 0, e = 0;
+                recordedDates.forEach(date => {
+                    const status = group.records[date]?.[student.id]?.status;
+                    if (status === 'P') p++;
+                    else if (status === 'A') a++;
+                    else if (status === 'L') l++;
+                    else if (status === 'E') e++;
+                });
+                const markedTotal = p + a + l + e;
+                const rate = markedTotal > 0 ? Math.round(((p + l) / markedTotal) * 100) : 0;
+                const rateColor = markedTotal === 0
+                    ? 'text-slate-400 bg-slate-100'
+                    : rate >= 90 ? 'text-emerald-700 bg-emerald-100'
+                    : rate >= 75 ? 'text-amber-700 bg-amber-100'
+                    : 'text-rose-700 bg-rose-100';
+
+                return `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-4 py-3 text-slate-500 font-medium">${idx + 1}</td>
+                    <td class="px-4 py-3 font-semibold text-slate-900">${escapeHTML(student.name)}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-emerald-700">${p}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-rose-700">${a}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-amber-700">${l}</td>
+                    <td class="px-4 py-3 text-center font-semibold text-blue-700">${e}</td>
+                    <td class="px-4 py-3 text-right">
+                        <span class="inline-block px-2.5 py-1 rounded-full text-xs font-bold ${rateColor}">${markedTotal > 0 ? rate + '%' : '—'}</span>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // EXPORT HELPERS
+        // ==========================================
+        function downloadFile(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function csvCell(val) {
+            return `"${String(val ?? '').replace(/"/g, '""')}"`;
+        }
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+        document.querySelectorAll('.nav-tab').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        document.addEventListener('click', (e) => {
+            const gotoBtn = e.target.closest('[data-goto]');
+            if (gotoBtn) switchTab(gotoBtn.dataset.goto);
+
+            const takeAttBtn = e.target.closest('[data-action="take-att-class"]');
+            if (takeAttBtn) {
+                appState.activeGroupId = takeAttBtn.dataset.groupId;
+                reportGroupId = appState.activeGroupId;
+                saveState();
+                switchTab('attendance');
+            }
+        });
+
+        document.getElementById('groupSwitcher').addEventListener('change', (e) => {
+            appState.activeGroupId = e.target.value;
+            reportGroupId = e.target.value;
+            saveState();
+            renderAll();
+        });
+
+        document.getElementById('reportClassFilter').addEventListener('change', (e) => {
+            reportGroupId = e.target.value;
+            renderReportsView();
+        });
+
+        // Add Class Modal Triggers
+        document.getElementById('btnHeaderAddClass').addEventListener('click', openAddClassModal);
+        document.getElementById('btnOverviewAddClass').addEventListener('click', openAddClassModal);
+        document.getElementById('btnClassesAddClass').addEventListener('click', openAddClassModal);
+        document.getElementById('btnCloseAddClass').addEventListener('click', closeAddClassModal);
+        document.getElementById('btnCancelAddClass').addEventListener('click', closeAddClassModal);
+
+        document.getElementById('formAddClassModal').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('modalClassName').value.trim();
+            if (!name) return;
+            const schedule = document.getElementById('modalClassSchedule').value.trim();
+            const students = document.getElementById('modalClassStudents').value
+                .split('\n').map(l => l.trim()).filter(Boolean)
+                .map(studentName => ({ id: generateId('stu'), name: studentName }));
+
+            const newGroup = { id: generateId('grp'), name, schedule, students, records: {}, dayMeta: {} };
+            sortStudents(newGroup);
+            appState.groups.push(newGroup);
+            appState.activeGroupId = newGroup.id;
+            reportGroupId = newGroup.id;
+            saveState();
+            closeAddClassModal();
+            renderAll();
+            showToast(`Class added: "${name}"`);
+        });
+
+        // Attendance Controls
+        document.getElementById('attendanceDate').addEventListener('change', (e) => {
+            currentDate = e.target.value || getTodayISO();
+            renderAttendanceView();
+        });
+        document.getElementById('btnToday').addEventListener('click', () => {
+            currentDate = getTodayISO();
+            renderAttendanceView();
+        });
+        document.getElementById('dayStatusSelect').addEventListener('change', (e) => {
+            const group = getActiveGroup();
+            if (!group) return;
+            const newStatus = e.target.value;
+            const currentMeta = getDayMeta(group, currentDate);
+            setDayMeta(group, currentDate, newStatus, newStatus === 'regular' ? '' : currentMeta.note);
+            saveState();
+            renderAttendanceView();
+            const label = newStatus === 'holiday' ? 'Holiday' : newStatus === 'suspended' ? 'Suspended' : 'Regular Class';
+            showToast(`Marked ${currentDate} as ${label}`, 'info');
+        });
+        document.getElementById('dayNoteInput').addEventListener('input', (e) => {
+            const group = getActiveGroup();
+            if (!group) return;
+            const currentMeta = getDayMeta(group, currentDate);
+            setDayMeta(group, currentDate, currentMeta.status, e.target.value);
+            saveState();
+            const bannerNote = document.getElementById('nonClassBannerNote');
+            if (bannerNote) {
+                const note = e.target.value.trim();
+                bannerNote.textContent = note
+                    ? `Reason: ${note} • Attendance controls are disabled and this date is excluded from reports.`
+                    : 'Attendance controls are disabled and this date is excluded from reports.';
+            }
+        });
+        document.getElementById('btnSwitchRegularClass').addEventListener('click', () => {
+            const group = getActiveGroup();
+            if (!group) return;
+            setDayMeta(group, currentDate, 'regular', '');
+            saveState();
+            renderAttendanceView();
+            showToast(`Switched ${currentDate} back to Regular Class`, 'success');
+        });
+        document.getElementById('searchStudent').addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderAttendanceView();
+        });
+        document.getElementById('btnMarkAllPresent').addEventListener('click', () => {
+            const group = getActiveGroup();
+            if (!group || group.students.length === 0) return;
+            const meta = getDayMeta(group, currentDate);
+            if (meta.status === 'holiday' || meta.status === 'suspended') return;
+            if (!group.records[currentDate]) group.records[currentDate] = {};
+            group.students.forEach(s => {
+                const existing = group.records[currentDate][s.id] || {};
+                group.records[currentDate][s.id] = { ...existing, status: 'P' };
+            });
+            saveState();
+            renderAttendanceView();
+            showToast(`Marked all ${group.students.length} students Present!`);
+        });
+        document.getElementById('btnClearDay').addEventListener('click', () => {
+            const group = getActiveGroup();
+            if (!group || !group.records[currentDate]) return;
+            const meta = getDayMeta(group, currentDate);
+            if (meta.status === 'holiday' || meta.status === 'suspended') return;
+            openConfirm('Clear Day Attendance', `Clear all marks and notes for ${group.name} on ${currentDate}?`, () => {
+                delete group.records[currentDate];
+                saveState();
+                renderAttendanceView();
+                showToast(`Cleared attendance for ${currentDate}`, 'info');
+            });
+        });
+
+        document.getElementById('dailyRosterList').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action="set-status"]');
+            if (!btn) return;
+            const group = getActiveGroup();
+            const meta = getDayMeta(group, currentDate);
+            if (meta.status === 'holiday' || meta.status === 'suspended') return;
+            const studentId = btn.closest('[data-student-id]').dataset.studentId;
+            const status = btn.dataset.status;
+            if (!group.records[currentDate]) group.records[currentDate] = {};
+            const current = group.records[currentDate][studentId] || { status: '', note: '' };
+            current.status = current.status === status ? '' : status;
+            group.records[currentDate][studentId] = current;
+            saveState();
+            renderAttendanceView();
+        });
+
+        document.getElementById('dailyRosterList').addEventListener('change', (e) => {
+            if (e.target.dataset.action !== 'set-note') return;
+            const group = getActiveGroup();
+            const meta = getDayMeta(group, currentDate);
+            if (meta.status === 'holiday' || meta.status === 'suspended') return;
+            const studentId = e.target.closest('[data-student-id]').dataset.studentId;
+            if (!group.records[currentDate]) group.records[currentDate] = {};
+            const current = group.records[currentDate][studentId] || { status: '', note: '' };
+            current.note = e.target.value.trim();
+            group.records[currentDate][studentId] = current;
+            saveState();
+        });
+
+        // My Classes Actions
+        document.getElementById('myClassesGrid').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const action = btn.dataset.action;
+            const groupId = btn.dataset.groupId;
+            const group = appState.groups.find(g => g.id === groupId);
+            if (!group) return;
+
+            if (action === 'select-class') {
+                appState.activeGroupId = groupId;
+                reportGroupId = groupId;
+                saveState();
+                renderAll();
+                showToast(`Switched to "${group.name}"`, 'info');
+            } else if (action === 'rename-class') {
+                openRenameModal('Rename Class', group.name, (newName) => {
+                    group.name = newName;
+                    saveState();
+                    renderAll();
+                    showToast(`Renamed to "${newName}"`);
+                });
+            } else if (action === 'delete-class') {
+                openConfirm('Delete Class', `Delete "${group.name}" and all its attendance records?`, () => {
+                    appState.groups = appState.groups.filter(g => g.id !== groupId);
+                    if (appState.activeGroupId === groupId) appState.activeGroupId = appState.groups[0]?.id || '';
+                    reportGroupId = appState.activeGroupId;
+                    saveState();
+                    renderAll();
+                    showToast(`Deleted "${group.name}"`, 'info');
+                });
+            }
+        });
+
+        // Students Tab Actions
+        document.getElementById('searchStudentsTab').addEventListener('input', (e) => {
+            studentsTabSearch = e.target.value;
+            renderStudentsView();
+        });
+        document.getElementById('formAddStudent').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const input = document.getElementById('newStudentName');
+            const name = input.value.trim();
+            if (!name) return;
+            const group = getActiveGroup();
+            group.students.push({ id: generateId('stu'), name });
+            sortStudents(group);
+            input.value = '';
+            saveState();
+            renderStudentsView();
+            showToast(`Added "${name}"`);
+        });
+        document.getElementById('btnBulkAdd').addEventListener('click', () => {
+            const textarea = document.getElementById('bulkStudentNames');
+            const lines = textarea.value.split('\n').map(l => l.trim()).filter(Boolean);
+            if (lines.length === 0) {
+                showToast('Please paste at least one name.', 'error');
+                return;
+            }
+            const group = getActiveGroup();
+            lines.forEach(name => group.students.push({ id: generateId('stu'), name }));
+            sortStudents(group);
+            textarea.value = '';
+            saveState();
+            renderStudentsView();
+            showToast(`Imported ${lines.length} student(s)!`);
+        });
+        document.getElementById('studentsTabList').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            const group = getActiveGroup();
+            const studentId = btn.dataset.studentId;
+            const student = group.students.find(s => s.id === studentId);
+            if (!student) return;
+
+            if (btn.dataset.action === 'rename-student') {
+                openRenameModal('Rename Student', student.name, (newName) => {
+                    student.name = newName;
+                    sortStudents(group);
+                    saveState();
+                    renderStudentsView();
+                    showToast(`Updated student name`);
+                });
+            } else if (btn.dataset.action === 'delete-student') {
+                openConfirm('Remove Student', `Remove "${student.name}" from ${group.name}?`, () => {
+                    group.students = group.students.filter(s => s.id !== studentId);
+                    saveState();
+                    renderStudentsView();
+                    showToast(`Removed "${student.name}"`, 'info');
+                });
+            }
+        });
+
+        // CSV Exports
+        document.getElementById('btnExportDailyCSV').addEventListener('click', () => {
+            const group = getActiveGroup();
+            if (!group) return;
+            sortStudents(group);
+            const meta = getDayMeta(group, currentDate);
+            const dayStatusLabel = meta.status === 'holiday' ? 'Holiday' : meta.status === 'suspended' ? 'Suspended' : 'Regular Class';
+            const dayRecords = group.records[currentDate] || {};
+            const labels = { P: 'Present', A: 'Absent', L: 'Late', E: 'Excused' };
+            const rows = [['Class', 'Date', 'Day Status', 'Day Note', 'No.', 'Student Name', 'Status', 'Remarks']];
+            group.students.forEach((s, idx) => {
+                const rec = dayRecords[s.id] || {};
+                const statusText = meta.status === 'regular' ? (labels[rec.status] || 'Unmarked') : dayStatusLabel;
+                rows.push([group.name, currentDate, dayStatusLabel, meta.note || '', idx + 1, s.name, statusText, rec.note || '']);
+            });
+            downloadFile(rows.map(r => r.map(csvCell).join(',')).join('\n'), `Attendance_${group.name.replace(/[^a-z0-9]+/gi, '_')}_${currentDate}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Daily CSV downloaded!');
+        });
+
+        document.getElementById('btnExportSummaryCSV').addEventListener('click', () => {
+            const group = appState.groups.find(g => g.id === reportGroupId) || getActiveGroup();
+            if (!group) return;
+            sortStudents(group);
+            const dates = Object.keys(group.records || {}).filter(d => {
+                const meta = getDayMeta(group, d);
+                if (meta.status === 'holiday' || meta.status === 'suspended') return false;
+                return Object.values(group.records[d] || {}).some(r => r && r.status);
+            });
+            const rows = [['No.', 'Student Name', 'Present', 'Absent', 'Late', 'Excused', 'Total Marked', 'Attendance Rate (%)']];
+            group.students.forEach((s, idx) => {
+                let p = 0, a = 0, l = 0, e = 0;
+                dates.forEach(d => {
+                    const st = group.records[d]?.[s.id]?.status;
+                    if (st === 'P') p++;
+                    else if (st === 'A') a++;
+                    else if (st === 'L') l++;
+                    else if (st === 'E') e++;
+                });
+                const total = p + a + l + e;
+                rows.push([idx + 1, s.name, p, a, l, e, total, total > 0 ? Math.round(((p + l) / total) * 100) + '%' : 'N/A']);
+            });
+            downloadFile(rows.map(r => r.map(csvCell).join(',')).join('\n'), `Summary_${group.name.replace(/[^a-z0-9]+/gi, '_')}.csv`, 'text/csv;charset=utf-8;');
+            showToast('Report CSV downloaded!');
+        });
+
+        // JSON Backup & Restore
+        document.getElementById('btnExportJSON').addEventListener('click', () => {
+            downloadFile(JSON.stringify(appState, null, 2), `attendance_backup_${getTodayISO()}.json`, 'application/json');
+            showToast('JSON backup downloaded!');
+        });
+        document.getElementById('inputImportJSON').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    if (imported && Array.isArray(imported.groups) && imported.groups.length > 0) {
+                        appState = imported;
+                        reportGroupId = appState.activeGroupId;
+                        saveState();
+                        renderAll();
+                        showToast('Data restored successfully!');
+                    } else {
+                        showToast('Invalid backup file format.', 'error');
+                    }
+                } catch {
+                    showToast('Failed to read JSON file.', 'error');
+                }
+                e.target.value = '';
+            };
+            reader.readAsText(file);
+        });
+
+        // Modal Confirm/Cancel Handlers
+        document.getElementById('btnCancelRename').addEventListener('click', closeRenameModal);
+        document.getElementById('btnConfirmRename').addEventListener('click', () => {
+            const val = document.getElementById('renameInput').value.trim();
+            if (val && renameCallback) renameCallback(val);
+            closeRenameModal();
+        });
+        document.getElementById('btnCancelConfirm').addEventListener('click', closeConfirm);
+        document.getElementById('btnProceedConfirm').addEventListener('click', () => {
+            if (confirmCallback) confirmCallback();
+            closeConfirm();
+        });
+
+        // Initial Render
+        renderAll();
+    </script>
+</body>
+</html>
