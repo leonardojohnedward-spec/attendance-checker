@@ -1,9 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel="manifest" href="manifest.json">
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Attendance Checker</title>
 
     <!-- Web App / Tablet Install Meta Tags -->
@@ -14,39 +13,14 @@
     <meta name="apple-mobile-web-app-title" content="Attendance">
     <meta name="application-name" content="Attendance Checker">
 
-    <!-- Custom Inline SVG App Icon (Indigo rounded square + white clipboard + green checkmark) -->
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='42' y='44' width='96' height='108' rx='14' fill='%23ffffff'/%3E%3Crect x='66' y='30' width='48' height='24' rx='8' fill='%23e0e7ff'/%3E%3Crect x='78' y='36' width='24' height='8' rx='4' fill='%234f46e5'/%3E%3Crect x='58' y='74' width='64' height='8' rx='4' fill='%23e2e8f0'/%3E%3Crect x='58' y='94' width='44' height='8' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='116' cy='124' r='26' fill='%2310b981' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M104 124l8 8 16-17' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='42' y='44' width='96' height='108' rx='14' fill='%23ffffff'/%3E%3Crect x='66' y='30' width='48' height='24' rx='8' fill='%23e0e7ff'/%3E%3Crect x='78' y='36' width='24' height='8' rx='4' fill='%234f46e5'/%3E%3Crect x='58' y='74' width='64' height='8' rx='4' fill='%23e2e8f0'/%3E%3Crect x='58' y='94' width='44' height='8' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='116' cy='124' r='26' fill='%2310b981' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M104 124l8 8 16-17' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <!-- External Manifest & Icon for GitHub Pages / PWABuilder -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-512.png" type="image/png">
+    <link rel="apple-touch-icon" href="icon-512.png">
 
-    <!-- Dynamic Self-Contained Web App Manifest -->
-    <script>
-        (function () {
-            const svgIcon = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%234f46e5'/%3E%3Crect x='42' y='44' width='96' height='108' rx='14' fill='%23ffffff'/%3E%3Crect x='66' y='30' width='48' height='24' rx='8' fill='%23e0e7ff'/%3E%3Crect x='78' y='36' width='24' height='8' rx='4' fill='%234f46e5'/%3E%3Crect x='58' y='74' width='64' height='8' rx='4' fill='%23e2e8f0'/%3E%3Crect x='58' y='94' width='44' height='8' rx='4' fill='%23e2e8f0'/%3E%3Ccircle cx='116' cy='124' r='26' fill='%2310b981' stroke='%23ffffff' stroke-width='5'/%3E%3Cpath d='M104 124l8 8 16-17' fill='none' stroke='%23ffffff' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
-            const manifest = {
-                name: "Attendance Checker",
-                short_name: "Attendance",
-                description: "Daily classroom attendance tracker with reports and backups",
-                start_url: ".",
-                display: "standalone",
-                orientation: "any",
-                background_color: "#f8fafc",
-                theme_color: "#4f46e5",
-                icons: [
-                    {
-                        src: svgIcon,
-                        sizes: "any",
-                        type: "image/svg+xml",
-                        purpose: "any maskable"
-                    }
-                ]
-            };
-            const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
-            const link = document.createElement("link");
-            link.rel = "manifest";
-            link.href = URL.createObjectURL(blob);
-            document.head.appendChild(link);
-        })();
-    </script>
+    <!-- Load Firebase v10 Compat SDKs for Real-Time Cloud Sync -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
     <!-- Load Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -91,12 +65,12 @@
                     </div>
                     <div class="min-w-0">
                         <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Attendance Checker</h1>
-                        <p class="text-xs text-slate-500 hidden sm:block">Teacher &amp; Coordinator Dashboard</p>
-                    </div>
-                </div>
-
-                <!-- Class Switcher & Add Class Button -->
+                <!-- Class Switcher, Cloud Sync Status & Add Class Button -->
                 <div class="flex items-center gap-2 shrink-0">
+                    <div id="syncStatusPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200 transition" title="Cloud sync status">
+                        <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+                        <span id="syncStatusText">Offline</span>
+                    </div>
                     <label for="groupSwitcher" class="sr-only">Active Class</label>
                     <select id="groupSwitcher" class="bg-slate-100 hover:bg-slate-200/70 border border-slate-200 text-slate-800 text-xs sm:text-sm font-medium rounded-lg px-2.5 sm:px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 max-w-[140px] sm:max-w-[220px] truncate transition">
                     </select>
@@ -416,6 +390,27 @@
                     </label>
                 </div>
             </div>
+
+            <!-- Cloud Sync Controls -->
+            <div class="bg-white rounded-2xl border border-indigo-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-base font-bold text-slate-900">Cloud Sync Controls</h3>
+                        <span id="reportsSyncBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Offline</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-0.5">Sync your classes, students, and attendance records across your tablet, phone, and PC via Firebase Firestore.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 shrink-0">
+                    <button type="button" id="btnPushCloud" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        Upload Local Data to Cloud
+                    </button>
+                    <button type="button" id="btnPullCloud" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white border border-indigo-300 hover:bg-indigo-50 text-indigo-700 text-sm font-semibold rounded-xl transition">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Pull Latest from Cloud
+                    </button>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -505,6 +500,159 @@
 
     <script>
         const STORAGE_KEY = 'attendance_checker_app_v1';
+
+        // ==========================================
+        // FIREBASE FIRESTORE CONFIG & REAL-TIME SYNC
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyAvWlcm6xrGli8aD-dS2NcZzk4RQ_4ycEk",
+            authDomain: "attendance-checker-1b3dc.firebaseapp.com",
+            projectId: "attendance-checker-1b3dc",
+            storageBucket: "attendance-checker-1b3dc.firebasestorage.app",
+            messagingSenderId: "454332369258",
+            appId: "1:454332369258:web:78713dfed5438b8ebfbd13"
+        };
+
+        let db = null;
+        let cloudDocRef = null;
+        let cloudSaveTimer = null;
+        let isApplyingRemoteUpdate = false;
+        let syncState = 'offline'; // 'synced' | 'syncing' | 'offline'
+
+        function setSyncStatus(state, labelOverride = '') {
+            syncState = state;
+            const pill = document.getElementById('syncStatusPill');
+            const dot = document.getElementById('syncStatusDot');
+            const text = document.getElementById('syncStatusText');
+            const badge = document.getElementById('reportsSyncBadge');
+
+            const config = {
+                synced: {
+                    label: labelOverride || 'Synced',
+                    pill: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                    dot: 'bg-emerald-500',
+                    badge: 'bg-emerald-100 text-emerald-700'
+                },
+                syncing: {
+                    label: labelOverride || 'Syncing...',
+                    pill: 'bg-amber-50 text-amber-700 border-amber-200',
+                    dot: 'bg-amber-500 animate-pulse',
+                    badge: 'bg-amber-100 text-amber-700'
+                },
+                offline: {
+                    label: labelOverride || 'Offline',
+                    pill: 'bg-slate-100 text-slate-600 border-slate-200',
+                    dot: 'bg-slate-400',
+                    badge: 'bg-slate-100 text-slate-600'
+                }
+            }[state] || { label: 'Offline', pill: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400', badge: 'bg-slate-100 text-slate-600' };
+
+            if (pill && dot && text) {
+                pill.className = `hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold border transition ${config.pill}`;
+                dot.className = `w-2 h-2 rounded-full ${config.dot}`;
+                text.textContent = config.label;
+            }
+            if (badge) {
+                badge.className = `text-[11px] font-semibold px-2 py-0.5 rounded-full ${config.badge}`;
+                badge.textContent = config.label;
+            }
+        }
+
+        function loadLocalState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.groups) && parsed.groups.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (err) {
+                console.warn('Could not read localStorage:', err);
+            }
+            return null;
+        }
+
+        function saveStateToLocalOnly() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (err) {
+                console.warn('Could not write localStorage:', err);
+            }
+        }
+
+        function saveState() {
+            saveStateToLocalOnly();
+            if (!cloudDocRef || isApplyingRemoteUpdate) return;
+
+            setSyncStatus('syncing', 'Syncing...');
+            clearTimeout(cloudSaveTimer);
+            cloudSaveTimer = setTimeout(async () => {
+                try {
+                    await cloudDocRef.set({
+                        activeGroupId: appState.activeGroupId,
+                        groups: appState.groups,
+                        updatedAt: new Date().toISOString()
+                    });
+                    setSyncStatus('synced', 'Synced');
+                } catch (err) {
+                    console.error('Firestore save error:', err);
+                    setSyncStatus('offline', 'Offline');
+                }
+            }, 400);
+        }
+
+        function initFirebaseSync() {
+            if (typeof firebase === 'undefined' || !firebase.firestore) {
+                setSyncStatus('offline', 'Offline');
+                return;
+            }
+            try {
+                if (!firebase.apps.length) {
+                    firebase.initializeApp(firebaseConfig);
+                }
+                db = firebase.firestore();
+                cloudDocRef = db.collection('attendanceApp').doc('mainData');
+                setSyncStatus('syncing', 'Syncing...');
+
+                cloudDocRef.onSnapshot((docSnap) => {
+                    if (docSnap.exists) {
+                        const remote = docSnap.data();
+                        if (remote && Array.isArray(remote.groups) && remote.groups.length > 0) {
+                            isApplyingRemoteUpdate = true;
+                            appState = {
+                                activeGroupId: remote.activeGroupId || remote.groups[0].id,
+                                groups: remote.groups
+                            };
+                            reportGroupId = appState.activeGroupId;
+                            saveStateToLocalOnly();
+                            renderAll();
+                            isApplyingRemoteUpdate = false;
+                        }
+                        setSyncStatus('synced', 'Synced');
+                    } else {
+                        // Cloud document doesn't exist yet; seed it with current local/default state
+                        saveState();
+                    }
+                }, (err) => {
+                    console.warn('Firestore snapshot error:', err);
+                    setSyncStatus('offline', 'Offline');
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                setSyncStatus('offline', 'Offline');
+            }
+        }
+
+        // App Runtime State
+        let appState = loadLocalState() || createDefaultState();
+        let activeTab = 'overview';
+        let currentDate = getTodayISO();
+        let searchQuery = '';
+        let studentsTabSearch = '';
+        let reportGroupId = appState.activeGroupId;
+        let confirmCallback = null;
+        let renameCallback = null;
 
         function getTodayISO() {
             const now = new Date();
@@ -1452,8 +1600,68 @@
             closeConfirm();
         });
 
-        // Initial Render
+        // Cloud Sync Manual Controls
+        document.getElementById('btnPushCloud').addEventListener('click', async () => {
+            if (!cloudDocRef) {
+                showToast('Cloud connection not ready.', 'error');
+                return;
+            }
+            setSyncStatus('syncing', 'Syncing...');
+            try {
+                await cloudDocRef.set({
+                    activeGroupId: appState.activeGroupId,
+                    groups: appState.groups,
+                    updatedAt: new Date().toISOString()
+                });
+                setSyncStatus('synced', 'Synced');
+                showToast('Local data uploaded to cloud!', 'success');
+            } catch (err) {
+                console.error('Push to cloud failed:', err);
+                setSyncStatus('offline', 'Offline');
+                showToast('Upload failed. Check your internet connection.', 'error');
+            }
+        });
+
+        document.getElementById('btnPullCloud').addEventListener('click', async () => {
+            if (!cloudDocRef) {
+                showToast('Cloud connection not ready.', 'error');
+                return;
+            }
+            setSyncStatus('syncing', 'Syncing...');
+            try {
+                const docSnap = await cloudDocRef.get();
+                if (docSnap.exists) {
+                    const remote = docSnap.data();
+                    if (remote && Array.isArray(remote.groups) && remote.groups.length > 0) {
+                        isApplyingRemoteUpdate = true;
+                        appState = {
+                            activeGroupId: remote.activeGroupId || remote.groups[0].id,
+                            groups: remote.groups
+                        };
+                        reportGroupId = appState.activeGroupId;
+                        saveStateToLocalOnly();
+                        renderAll();
+                        isApplyingRemoteUpdate = false;
+                        setSyncStatus('synced', 'Synced');
+                        showToast('Pulled latest data from cloud!', 'success');
+                    } else {
+                        setSyncStatus('synced', 'Synced');
+                        showToast('Cloud document is empty.', 'info');
+                    }
+                } else {
+                    setSyncStatus('synced', 'Synced');
+                    showToast('No cloud backup found yet.', 'info');
+                }
+            } catch (err) {
+                console.error('Pull from cloud failed:', err);
+                setSyncStatus('offline', 'Offline');
+                showToast('Pull failed. Check your internet connection.', 'error');
+            }
+        });
+
+        // Initial Render & Start Cloud Sync
         renderAll();
+        initFirebaseSync();
     </script>
 </body>
 </html>
