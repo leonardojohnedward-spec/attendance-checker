@@ -69,11 +69,16 @@
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-5px); }
     }
+    @keyframes bounceDown {
+      0%, 100% { transform: translateY(-2px); }
+      50% { transform: translateY(3px); }
+    }
 
     .blob-1 { animation: floatBlob1 14s ease-in-out infinite; }
     .blob-2 { animation: floatBlob2 18s ease-in-out infinite; }
     .blob-3 { animation: floatBlob3 12s ease-in-out infinite; }
     .float-icon { animation: iconPulse 4s ease-in-out infinite; }
+    .animate-bounce-down { animation: bounceDown 0.7s ease-in-out infinite; }
 
     .particle {
       position: absolute;
@@ -133,15 +138,11 @@
   <!-- ===================================================================== -->
   <div id="authView" class="hidden relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-900 via-violet-800 to-fuchsia-900 px-4 py-10 safe-top safe-bottom">
 
-    <!-- Moving Gradient Blobs -->
     <div class="blob-1 absolute -top-20 -left-20 h-80 w-80 rounded-full bg-cyan-400/30 blur-3xl"></div>
     <div class="blob-2 absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-pink-500/30 blur-3xl"></div>
     <div class="blob-3 absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-indigo-400/35 blur-3xl"></div>
-
-    <!-- Rising Particles Container -->
     <div id="particlesLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
 
-    <!-- Glassmorphic Card -->
     <div class="relative z-10 w-full max-w-[380px]">
       <div class="flex flex-col items-center text-center">
         <img src="icon-512.png" alt="Attendance Checker" class="float-icon h-16 w-16 rounded-2xl shadow-2xl ring-4 ring-white/20 mb-4" onerror="this.style.display='none'" />
@@ -235,7 +236,6 @@
           </button>
         </div>
 
-        <!-- Colorful Stat Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white shadow-md shadow-emerald-500/20">
             <p class="text-xs font-semibold text-emerald-100">Present</p>
@@ -255,7 +255,6 @@
           </div>
         </div>
 
-        <!-- Classes Overview -->
         <div class="rounded-3xl border border-indigo-100 bg-white/90 backdrop-blur-sm shadow-sm overflow-hidden">
           <div class="flex items-center justify-between px-5 py-4 border-b border-indigo-50">
             <div>
@@ -305,13 +304,11 @@
 
         <div id="attHolidayBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-sm font-bold text-amber-900"></div>
 
-        <!-- Quick Jump Pills for Boys & Girls -->
         <div id="attJumpBar" class="hidden flex items-center gap-2">
           <a href="#att-boys-section" class="flex-1 text-center rounded-xl bg-sky-100 border border-sky-200 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-200 transition">👦 Boys (<span id="attBoysCount">0</span>)</a>
           <a href="#att-girls-section" class="flex-1 text-center rounded-xl bg-pink-100 border border-pink-200 py-1.5 text-xs font-bold text-pink-800 hover:bg-pink-200 transition">👧 Girls (<span id="attGirlsCount">0</span>)</a>
         </div>
 
-        <!-- Separate Boys & Girls Attendance Lists -->
         <div id="attList" class="space-y-4"></div>
       </section>
 
@@ -358,37 +355,82 @@
           </details>
         </div>
 
-        <!-- Separate Boys & Girls Student Lists -->
         <div id="studentsList" class="grid gap-4 md:grid-cols-2"></div>
       </section>
 
       <!-- ===================================================================== -->
-      <!-- CLASS RECORD TAB (ENHANCED)                                           -->
+      <!-- CLASS RECORD TAB (SEPARATE CLASS TABS + SUBJECT DROPDOWN + PROGRESS)  -->
       <!-- ===================================================================== -->
       <section id="tab-record" class="tab-panel hidden space-y-4">
 
-        <!-- Active Class Tab Strip (shows which class is being recorded) -->
+        <!-- 1. Separate Tabs for Created Classes -->
+        <div class="rounded-3xl border border-indigo-100 bg-white/95 p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Class Record Tabs</p>
+            <button onclick="openAddClassRecordForm()" class="rounded-xl bg-indigo-600 px-3 py-1 text-xs font-bold text-white hover:bg-indigo-700 transition">
+              + New Class Tab
+            </button>
+          </div>
+          <div id="crClassTabsBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+          <!-- Collapsible New Class Creator -->
+          <div id="crNewClassBox" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-100 p-3 space-y-2.5">
+            <p class="text-xs font-bold text-indigo-900">Create a Class Record Tab</p>
+            <div class="grid gap-2 sm:grid-cols-3">
+              <select id="crNewSubject" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"></select>
+              <input id="crNewGrade" type="text" placeholder="Grade Level (e.g., Grade 6)" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none" />
+              <input id="crNewSection" type="text" placeholder="Section (e.g., Rizal)" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none" />
+            </div>
+            <div class="flex justify-end gap-2">
+              <button onclick="document.getElementById('crNewClassBox').classList.add('hidden')" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-600">Cancel</button>
+              <button onclick="createClassRecordTab()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700">Create Tab</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Active Class Header Banner -->
         <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-3.5 text-white shadow-md flex flex-wrap items-center justify-between gap-2">
           <div>
             <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-100">Currently Recording</p>
-            <p id="crActiveBanner" class="text-sm font-bold leading-tight">Select a subject</p>
+            <p id="crActiveBanner" class="text-sm font-bold leading-tight">No class tab selected</p>
           </div>
           <span id="crTemplateBadge" class="hidden rounded-full bg-white/20 border border-white/30 px-3 py-1 text-[10px] font-bold text-white">
             E-Class Record Template Linked
           </span>
         </div>
 
+        <!-- 3. Animated Import Progress Bar -->
+        <div id="crImportProgressWrap" class="hidden rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 shadow-sm">
+          <div class="flex items-center gap-3">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
+              <svg class="h-5 w-5 animate-bounce-down" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/>
+              </svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between text-xs font-bold text-emerald-900">
+                <span id="crImportProgressLabel">Importing E-Class Record...</span>
+                <span id="crImportProgressPct">0%</span>
+              </div>
+              <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-emerald-200/80">
+                <div id="crImportProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Active Class Controls -->
         <div class="rounded-3xl border border-indigo-100 bg-white/95 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h3 class="text-base font-bold text-slate-900">Class Record</h3>
+              <h3 class="text-base font-bold text-slate-900">Class Record Controls</h3>
               <p class="text-xs text-slate-500">5 Written Works • 3 Performance Tasks • 3 Examinations</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <button onclick="openClearScoresModal()" class="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100 active:scale-95 transition">
                 Clear Scores
               </button>
-              <button onclick="deleteCurrentSubject()" class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100 active:scale-95 transition">
+              <button onclick="deleteCurrentClassRecord()" class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100 active:scale-95 transition">
                 Delete Class
               </button>
               <button onclick="exportClassRecordExcel()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition">
@@ -397,11 +439,11 @@
             </div>
           </div>
 
-          <!-- Subject (Selection Only) + Grade & Section -->
+          <!-- Subject (Selection Only — Independent from Class Tabs) + Grade & Section -->
           <div class="grid gap-3 sm:grid-cols-3">
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Subject</label>
-              <select id="crSubjectSelect" onchange="renderClassRecord()" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Subject (Selection Only)</label>
+              <select id="crSubjectSelect" onchange="updateCrMeta()" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
             </div>
             <div>
               <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Grade Level</label>
@@ -446,7 +488,7 @@
           </div>
         </div>
 
-        <!-- Score Sheet Table -->
+        <!-- 5. Score Sheet Table -->
         <div id="crTableContainer" class="rounded-3xl border border-indigo-100 bg-white/95 shadow-sm overflow-hidden"></div>
       </section>
 
@@ -516,10 +558,9 @@
     <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border border-rose-100 space-y-4">
       <div>
         <h3 class="text-base font-bold text-slate-900">Clear All Scores?</h3>
-        <p id="clearModalSubtitle" class="mt-1 text-xs text-slate-500">This will erase all WW, PT, and EX student scores for this subject.</p>
+        <p id="clearModalSubtitle" class="mt-1 text-xs text-slate-500">This will erase all WW, PT, and EX student scores for this class tab.</p>
       </div>
 
-      <!-- Step 1 -->
       <div id="clearStep1" class="space-y-4">
         <label class="flex items-start gap-2.5 rounded-2xl bg-amber-50 border border-amber-200 p-3 cursor-pointer">
           <input id="clearAckCheck" type="checkbox" onchange="document.getElementById('clearNextBtn').disabled = !this.checked" class="mt-0.5 h-4 w-4 rounded border-amber-300 text-rose-600 focus:ring-rose-500" />
@@ -531,7 +572,6 @@
         </div>
       </div>
 
-      <!-- Step 2 -->
       <div id="clearStep2" class="hidden space-y-3">
         <p class="text-xs font-medium text-slate-700">Type <strong class="text-rose-600">DELETE</strong> below to permanently clear all scores:</p>
         <input id="clearConfirmInput" type="text" placeholder="Type DELETE" oninput="document.getElementById('clearConfirmBtn').disabled = (this.value.trim().toUpperCase() !== 'DELETE')" class="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-sm font-bold text-slate-900 uppercase focus:border-rose-500 focus:bg-white focus:outline-none" />
@@ -585,14 +625,15 @@
     // =========================================================================
     // STATE & STORAGE
     // =========================================================================
-    const STORAGE_KEY = "attendance_checker_data_v3";
-    const DEFAULT_SUBJECTS = [
+    const STORAGE_KEY = "attendance_checker_data_v4";
+    // Selection-only subject list (NEVER deleted when deleting a class tab)
+    const SUBJECT_OPTIONS = [
       "Mathematics", "Science", "English", "Filipino",
       "GMRC / EsP", "MAPEH", "Araling Panlipunan", "TLE", "Computer"
     ];
 
-    // In-memory store for uploaded E-Class Record Excel templates (per subject)
-    const eClassTemplates = {}; // { [subject]: { wb, sheetName, fileName, nameCol, wwCols, ptCols, exCols, rowMap } }
+    // In-memory store for uploaded E-Class Record Excel templates (per class tab id)
+    const eClassTemplates = {};
 
     let authMode = "signin";
     let unsubscribeSnapshot = null;
@@ -600,6 +641,7 @@
     let toastTimer = null;
     let isRemoteUpdate = false;
     let userDocRef = null;
+    let activeCrId = null;
 
     const DEFAULT_DATA = {
       classes: [
@@ -617,8 +659,17 @@
         }
       ],
       attendance: {},
-      subjects: [...DEFAULT_SUBJECTS],
-      classRecords: {},
+      classRecordTabs: [
+        {
+          id: "cr_sample_1",
+          subject: "Mathematics",
+          grade: "Grade 6",
+          section: "Rizal",
+          hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+          dates: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+          students: []
+        }
+      ],
       updatedAt: 0
     };
 
@@ -628,30 +679,51 @@
       if (!data || !Array.isArray(data.classes)) return JSON.parse(JSON.stringify(DEFAULT_DATA));
       data.classes.forEach((c) => {
         if (!Array.isArray(c.students)) c.students = [];
-        c.students.forEach((s) => {
-          if (!s.gender) s.gender = "M";
-        });
+        c.students.forEach((s) => { if (!s.gender) s.gender = "M"; });
         sortStudents(c);
       });
       if (!data.attendance) data.attendance = {};
-      if (!Array.isArray(data.subjects) || !data.subjects.length) data.subjects = [...DEFAULT_SUBJECTS];
-      if (!data.classRecords) data.classRecords = {};
-      return data;
-    }
 
-    function ensureClassRecord(subject) {
-      if (!appData.classRecords[subject]) {
-        appData.classRecords[subject] = {
+      // Migrate legacy object-based classRecords into separate classRecordTabs array if needed
+      if (!Array.isArray(data.classRecordTabs)) {
+        data.classRecordTabs = [];
+        if (data.classRecords && typeof data.classRecords === "object") {
+          Object.entries(data.classRecords).forEach(([sub, cr]) => {
+            if (cr && Array.isArray(cr.students)) {
+              data.classRecordTabs.push({
+                id: "cr_mig_" + Math.random().toString(36).slice(2, 8),
+                subject: SUBJECT_OPTIONS.includes(sub) ? sub : SUBJECT_OPTIONS[0],
+                grade: cr.grade || "",
+                section: cr.section || sub,
+                hps: cr.hps || { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+                dates: cr.dates || { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+                students: cr.students
+              });
+            }
+          });
+        }
+      }
+      if (!data.classRecordTabs.length) {
+        data.classRecordTabs.push({
+          id: "cr_" + Date.now(),
+          subject: SUBJECT_OPTIONS[0],
           grade: "",
           section: "",
           hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
           dates: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
           students: []
-        };
+        });
       }
-      const cr = appData.classRecords[subject];
-      if (typeof cr.grade !== "string") cr.grade = "";
-      if (typeof cr.section !== "string") cr.section = "";
+      return data;
+    }
+
+    function getActiveCr() {
+      if (!appData.classRecordTabs.length) return null;
+      let cr = appData.classRecordTabs.find((t) => t.id === activeCrId);
+      if (!cr) {
+        cr = appData.classRecordTabs[0];
+        activeCrId = cr.id;
+      }
       if (!cr.hps) cr.hps = { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] };
       if (!cr.dates) cr.dates = { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] };
       if (!Array.isArray(cr.students)) cr.students = [];
@@ -677,7 +749,7 @@
 
     function loadLocalData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("attendance_checker_data_v2");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("attendance_checker_data_v3") || localStorage.getItem("attendance_checker_data_v2");
         if (raw) return normalizeData(JSON.parse(raw));
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
@@ -773,10 +845,7 @@
 
     async function handleForgotPassword() {
       const email = document.getElementById("authEmail").value.trim();
-      if (!email) {
-        showAuthError("Enter your email address above first.");
-        return;
-      }
+      if (!email) { showAuthError("Enter your email address above first."); return; }
       try {
         await auth.sendPasswordResetEmail(email);
         showAuthSuccess("Password reset link sent to " + email + ".");
@@ -920,9 +989,8 @@
 
     function shiftAttDate(days) {
       const input = document.getElementById("attDateInput");
-      if (days === 0) {
-        input.value = getTodayISO();
-      } else {
+      if (days === 0) input.value = getTodayISO();
+      else {
         const base = input.value ? new Date(input.value + "T00:00:00") : new Date();
         base.setDate(base.getDate() + days);
         input.value = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}-${String(base.getDate()).padStart(2, "0")}`;
@@ -954,12 +1022,14 @@
         if (prev && appData.classes.some((c) => c.id === prev)) sel.value = prev;
       });
 
-      const subSel = document.getElementById("crSubjectSelect");
-      if (subSel) {
-        const prevSub = subSel.value;
-        subSel.innerHTML = appData.subjects.map((sub) => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join("");
-        if (prevSub && appData.subjects.includes(prevSub)) subSel.value = prevSub;
-      }
+      // Populate selection-only Subject dropdowns (NEVER deleted when deleting a class tab)
+      const subOptsHtml = SUBJECT_OPTIONS.map((sub) => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join("");
+      ["crSubjectSelect", "crNewSubject"].forEach((id) => {
+        const sel = document.getElementById(id);
+        if (sel && sel.options.length !== SUBJECT_OPTIONS.length) {
+          sel.innerHTML = subOptsHtml;
+        }
+      });
     }
 
     function escapeHtml(str) {
@@ -1302,28 +1372,85 @@
     }
 
     // =========================================================================
-    // CLASS RECORD FUNCTIONS
+    // CLASS RECORD TABS (INDEPENDENT FROM SUBJECT DROPDOWN)
     // =========================================================================
+    function formatCrTabLabel(cr) {
+      const gs = [cr.grade, cr.section].filter(Boolean).join(" - ");
+      return gs ? `${gs} • ${cr.subject}` : cr.subject;
+    }
+
+    function openAddClassRecordForm() {
+      document.getElementById("crNewClassBox").classList.toggle("hidden");
+    }
+
+    function createClassRecordTab() {
+      const subject = document.getElementById("crNewSubject").value || SUBJECT_OPTIONS[0];
+      const grade = document.getElementById("crNewGrade").value.trim();
+      const section = document.getElementById("crNewSection").value.trim();
+      const newTab = {
+        id: "cr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+        subject,
+        grade,
+        section,
+        hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+        dates: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+        students: []
+      };
+      appData.classRecordTabs.push(newTab);
+      activeCrId = newTab.id;
+      document.getElementById("crNewGrade").value = "";
+      document.getElementById("crNewSection").value = "";
+      document.getElementById("crNewClassBox").classList.add("hidden");
+      saveData();
+      renderClassRecord();
+      showToast(`Created tab: ${formatCrTabLabel(newTab)}`);
+    }
+
+    function selectCrTab(id) {
+      activeCrId = id;
+      renderClassRecord();
+    }
+
     function updateCrMeta() {
-      const subject = document.getElementById("crSubjectSelect").value;
-      if (!subject) return;
-      const cr = ensureClassRecord(subject);
+      const cr = getActiveCr();
+      if (!cr) return;
+      cr.subject = document.getElementById("crSubjectSelect").value || cr.subject;
       cr.grade = document.getElementById("crGradeInput").value.trim();
       cr.section = document.getElementById("crSectionInput").value.trim();
       saveData();
-      updateActiveBanner(subject, cr);
+      renderCrTabsBar();
+      updateActiveBanner(cr);
     }
 
-    function updateActiveBanner(subject, cr) {
+    function renderCrTabsBar() {
+      const bar = document.getElementById("crClassTabsBar");
+      if (!bar) return;
+      bar.innerHTML = appData.classRecordTabs.map((t) => {
+        const active = t.id === activeCrId;
+        const label = formatCrTabLabel(t);
+        return `
+          <button onclick="selectCrTab('${t.id}')" class="shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
+            active
+              ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm"
+              : "bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
+          }">
+            ${escapeHtml(label)} <span class="ml-1 opacity-75">(${(t.students || []).length})</span>
+          </button>`;
+      }).join("");
+    }
+
+    function updateActiveBanner(cr) {
       const banner = document.getElementById("crActiveBanner");
       const badge = document.getElementById("crTemplateBadge");
       const fileLabel = document.getElementById("crTemplateFileLabel");
       if (!banner) return;
-
-      const gs = [cr.grade, cr.section].filter(Boolean).join(" - ");
-      banner.textContent = gs ? `${gs} • ${subject}` : subject;
-
-      const tpl = eClassTemplates[subject];
+      if (!cr) {
+        banner.textContent = "No class tab selected";
+        if (badge) badge.classList.add("hidden");
+        return;
+      }
+      banner.textContent = formatCrTabLabel(cr);
+      const tpl = eClassTemplates[cr.id];
       if (badge) badge.classList.toggle("hidden", !tpl);
       if (fileLabel) {
         fileLabel.textContent = tpl
@@ -1332,29 +1459,41 @@
       }
     }
 
-    function deleteCurrentSubject() {
-      const subSel = document.getElementById("crSubjectSelect");
-      const subject = subSel.value;
-      if (!subject) return;
-      if (appData.subjects.length <= 1) {
-        showToast("Keep at least one subject");
-        return;
+    // Deletes ONLY the active created class tab — NEVER deletes the Subject dropdown options
+    function deleteCurrentClassRecord() {
+      const cr = getActiveCr();
+      if (!cr) return;
+      if (!confirm(`Delete class tab "${formatCrTabLabel(cr)}" and all its recorded scores?\n\nYour Subject dropdown list will NOT be affected.`)) return;
+
+      appData.classRecordTabs = appData.classRecordTabs.filter((t) => t.id !== cr.id);
+      delete eClassTemplates[cr.id];
+
+      if (appData.classRecordTabs.length > 0) {
+        activeCrId = appData.classRecordTabs[0].id;
+      } else {
+        // Keep one empty tab ready so the UI stays usable
+        const fresh = {
+          id: "cr_" + Date.now(),
+          subject: SUBJECT_OPTIONS[0],
+          grade: "",
+          section: "",
+          hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+          dates: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+          students: []
+        };
+        appData.classRecordTabs.push(fresh);
+        activeCrId = fresh.id;
       }
-      if (!confirm(`Delete "${subject}" and all its recorded scores?`)) return;
-      appData.subjects = appData.subjects.filter((s) => s !== subject);
-      delete appData.classRecords[subject];
-      delete eClassTemplates[subject];
       saveData();
-      syncClassSelects();
       renderClassRecord();
-      showToast(`Deleted "${subject}"`);
+      showToast(`Deleted class tab "${formatCrTabLabel(cr)}"`);
     }
 
     function openClearScoresModal() {
-      const subject = document.getElementById("crSubjectSelect").value;
-      if (!subject) return;
+      const cr = getActiveCr();
+      if (!cr) return;
       document.getElementById("clearModalSubtitle").textContent =
-        `This will erase all WW, PT, and EX student scores for "${subject}". Student names and HPS stay intact.`;
+        `This will erase all WW, PT, and EX student scores for "${formatCrTabLabel(cr)}". Student names and HPS stay intact.`;
       document.getElementById("clearAckCheck").checked = false;
       document.getElementById("clearNextBtn").disabled = true;
       document.getElementById("clearConfirmInput").value = "";
@@ -1375,9 +1514,8 @@
     }
 
     function executeClearScores() {
-      const subject = document.getElementById("crSubjectSelect").value;
-      if (!subject) return;
-      const cr = ensureClassRecord(subject);
+      const cr = getActiveCr();
+      if (!cr) return;
       cr.students.forEach((s) => {
         s.ww = ["", "", "", "", ""];
         s.pt = ["", "", ""];
@@ -1386,129 +1524,127 @@
       saveData();
       closeClearScoresModal();
       renderClassRecord();
-      showToast(`All scores cleared for ${subject}`);
+      showToast(`All scores cleared for ${formatCrTabLabel(cr)}`);
     }
 
     // =========================================================================
-    // IMPORT & EXPORT E-CLASS RECORD TEMPLATE (.xlsx / .xls)
+    // IMPORT E-CLASS RECORD WITH ANIMATED PROGRESS BAR
     // =========================================================================
+    function setImportProgress(visible, pct, label) {
+      const wrap = document.getElementById("crImportProgressWrap");
+      const bar = document.getElementById("crImportProgressBar");
+      const pctEl = document.getElementById("crImportProgressPct");
+      const lblEl = document.getElementById("crImportProgressLabel");
+      if (!wrap) return;
+      wrap.classList.toggle("hidden", !visible);
+      if (bar) bar.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+      if (lblEl && label) lblEl.textContent = label;
+    }
+
     function importEClassRecord(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const subject = document.getElementById("crSubjectSelect").value;
-      if (!subject) return;
+      const cr = getActiveCr();
+      if (!cr) return;
+
+      setImportProgress(true, 15, `Reading ${file.name}...`);
 
       const reader = new FileReader();
+      reader.onprogress = (pe) => {
+        if (pe.lengthComputable) {
+          const p = Math.min(60, Math.round((pe.loaded / pe.total) * 60));
+          setImportProgress(true, p, `Loading ${file.name}...`);
+        }
+      };
+
       reader.onload = (evt) => {
-        try {
-          const data = new Uint8Array(evt.target.result);
-          const wb = XLSX.read(data, { type: "array" });
+        setImportProgress(true, 75, "Extracting learner names...");
+        setTimeout(() => {
+          try {
+            const data = new Uint8Array(evt.target.result);
+            const wb = XLSX.read(data, { type: "array" });
 
-          // Prefer sheet containing "INPUT" or first sheet
-          let sheetName = wb.SheetNames.find((n) => /input/i.test(n)) || wb.SheetNames[0];
-          const ws = wb.Sheets[sheetName];
-          const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+            let sheetName = wb.SheetNames.find((n) => /input/i.test(n)) || wb.SheetNames[0];
+            const ws = wb.Sheets[sheetName];
+            const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
 
-          // Detect name column and MALE / FEMALE rows
-          let nameCol = 1; // Default Column B
-          let gender = null;
-          let added = 0;
-          const rowMap = {}; // lowercase name -> 0-based row index
-          const cr = ensureClassRecord(subject);
+            let nameCol = 1;
+            let gender = null;
+            let added = 0;
+            const rowMap = {};
 
-          // Find name column by looking for "MALE" / "LEARNERS' NAMES"
-          for (let r = 0; r < Math.min(aoa.length, 40); r++) {
-            const row = aoa[r] || [];
-            for (let c = 0; c < Math.min(row.length, 6); c++) {
-              const cell = String(row[c] || "").trim().toUpperCase();
-              if (cell === "MALE" || cell === "BOYS" || cell.includes("LEARNER") && cell.includes("NAME")) {
-                nameCol = c;
-                break;
+            for (let r = 0; r < Math.min(aoa.length, 40); r++) {
+              const row = aoa[r] || [];
+              for (let c = 0; c < Math.min(row.length, 6); c++) {
+                const cell = String(row[c] || "").trim().toUpperCase();
+                if (cell === "MALE" || cell === "BOYS" || (cell.includes("LEARNER") && cell.includes("NAME"))) {
+                  nameCol = c;
+                  break;
+                }
               }
             }
+
+            const wwCols = [5, 6, 7, 8, 9];
+            const ptCols = [18, 19, 20];
+            const exCols = [31, 32, 33];
+
+            for (let r = 0; r < aoa.length; r++) {
+              const row = aoa[r] || [];
+              const rawVal = String(row[nameCol] || "").trim();
+              if (!rawVal) continue;
+              const upper = rawVal.toUpperCase();
+
+              if (upper === "MALE" || upper === "BOYS") { gender = "M"; continue; }
+              if (upper === "FEMALE" || upper === "GIRLS") { gender = "F"; continue; }
+              if (!gender) continue;
+
+              if (
+                upper.startsWith("HIGHEST") || upper.startsWith("LEARNERS") ||
+                upper.startsWith("DEPED") || upper.startsWith("REGION") ||
+                upper.startsWith("DIVISION") || upper.startsWith("TOTAL") ||
+                rawVal.length < 3 || /^\d+$/.test(rawVal)
+              ) continue;
+
+              rowMap[rawVal.toLowerCase()] = r;
+              const exists = cr.students.some((s) => s.name.toLowerCase() === rawVal.toLowerCase());
+              if (!exists) {
+                cr.students.push({
+                  id: "crs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                  name: rawVal,
+                  gender,
+                  ww: ["", "", "", "", ""],
+                  pt: ["", "", ""],
+                  ex: ["", "", ""]
+                });
+                added++;
+              }
+            }
+
+            eClassTemplates[cr.id] = { wb, sheetName, fileName: file.name, nameCol, wwCols, ptCols, exCols, rowMap };
+            setImportProgress(true, 100, `Done! Imported ${added} learner${added === 1 ? "" : "s"}.`);
+            saveData();
+            renderClassRecord();
+            showToast(`Imported ${added} learner${added === 1 ? "" : "s"} from ${file.name}`);
+
+            setTimeout(() => setImportProgress(false, 0, ""), 1500);
+          } catch (err) {
+            console.error(err);
+            setImportProgress(false, 0, "");
+            showToast("Could not read Excel file");
+          } finally {
+            e.target.value = "";
           }
-
-          // Standard DepEd E-Class Record fallback columns (0-based)
-          // Col F..J (5..9) = WW1..WW5, Col S..U (18..20) = PT1..PT3, Col AF..AH (31..33) = EX/QA
-          const wwCols = [5, 6, 7, 8, 9];
-          const ptCols = [18, 19, 20];
-          const exCols = [31, 32, 33];
-
-          for (let r = 0; r < aoa.length; r++) {
-            const row = aoa[r] || [];
-            const rawVal = String(row[nameCol] || "").trim();
-            if (!rawVal) continue;
-            const upper = rawVal.toUpperCase();
-
-            if (upper === "MALE" || upper === "BOYS") {
-              gender = "M";
-              continue;
-            }
-            if (upper === "FEMALE" || upper === "GIRLS") {
-              gender = "F";
-              continue;
-            }
-            if (!gender) continue;
-
-            // Skip header/summary noise rows
-            if (
-              upper.startsWith("HIGHEST") ||
-              upper.startsWith("LEARNERS") ||
-              upper.startsWith("DEPED") ||
-              upper.startsWith("REGION") ||
-              upper.startsWith("DIVISION") ||
-              upper.startsWith("TOTAL") ||
-              rawVal.length < 3 ||
-              /^\d+$/.test(rawVal)
-            ) {
-              continue;
-            }
-
-            rowMap[rawVal.toLowerCase()] = r;
-            const exists = cr.students.some((s) => s.name.toLowerCase() === rawVal.toLowerCase());
-            if (!exists) {
-              cr.students.push({
-                id: "crs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-                name: rawVal,
-                gender,
-                ww: ["", "", "", "", ""],
-                pt: ["", "", ""],
-                ex: ["", "", ""]
-              });
-              added++;
-            }
-          }
-
-          eClassTemplates[subject] = {
-            wb,
-            sheetName,
-            fileName: file.name,
-            nameCol,
-            wwCols,
-            ptCols,
-            exCols,
-            rowMap
-          };
-
-          saveData();
-          renderClassRecord();
-          showToast(`Imported ${added} learner${added === 1 ? "" : "s"} from ${file.name}`);
-        } catch (err) {
-          console.error(err);
-          showToast("Could not read Excel file");
-        } finally {
-          e.target.value = "";
-        }
+        }, 180);
       };
       reader.readAsArrayBuffer(file);
     }
 
     function importStudentsToRecord() {
-      const subject = document.getElementById("crSubjectSelect").value;
+      const cr = getActiveCr();
       const classId = document.getElementById("crImportClassSelect").value;
       const cls = appData.classes.find((c) => c.id === classId);
-      if (!subject || !cls) return;
-      const cr = ensureClassRecord(subject);
+      if (!cr || !cls) return;
       let added = 0;
       cls.students.forEach((s) => {
         const exists = cr.students.some((rs) => rs.name.toLowerCase() === s.name.toLowerCase());
@@ -1526,16 +1662,15 @@
       });
       saveData();
       renderClassRecord();
-      showToast(added ? `Imported ${added} student${added === 1 ? "" : "s"}` : "All students already in record");
+      showToast(added ? `Imported ${added} student${added === 1 ? "" : "s"}` : "All students already in tab");
     }
 
     function addManualStudentToRecord() {
-      const subject = document.getElementById("crSubjectSelect").value;
+      const cr = getActiveCr();
       const nameEl = document.getElementById("crManualName");
       const gender = document.getElementById("crManualGender").value || "M";
       const name = nameEl.value.trim();
-      if (!subject || !name) return;
-      const cr = ensureClassRecord(subject);
+      if (!cr || !name) return;
       cr.students.push({
         id: "crs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
         name,
@@ -1550,41 +1685,46 @@
       showToast(`Added ${name}`);
     }
 
-    function removeStudentFromRecord(subject, studentId) {
-      const cr = ensureClassRecord(subject);
+    function removeStudentFromRecord(studentId) {
+      const cr = getActiveCr();
+      if (!cr) return;
       cr.students = cr.students.filter((s) => s.id !== studentId);
       saveData();
       renderClassRecord();
     }
 
-    function updateCrHps(subject, cat, idx, val) {
-      const cr = ensureClassRecord(subject);
+    function updateCrHps(cat, idx, val) {
+      const cr = getActiveCr();
+      if (!cr) return;
       cr.hps[cat][idx] = val === "" ? "" : Number(val);
       saveData();
-      updateCrTotalCells(subject);
+      updateCrTotalCells();
     }
 
-    function updateCrDate(subject, cat, idx, val) {
-      const cr = ensureClassRecord(subject);
+    function updateCrDate(cat, idx, val) {
+      const cr = getActiveCr();
+      if (!cr) return;
       cr.dates[cat][idx] = val || "";
       saveData();
     }
 
-    function updateCrScore(subject, studentId, cat, idx, val) {
-      const cr = ensureClassRecord(subject);
+    function updateCrScore(studentId, cat, idx, val) {
+      const cr = getActiveCr();
+      if (!cr) return;
       const stu = cr.students.find((s) => s.id === studentId);
       if (!stu) return;
       stu[cat][idx] = val === "" ? "" : Number(val);
       saveData();
-      updateCrTotalCells(subject);
+      updateCrTotalCells();
     }
 
     function sumArr(arr) {
       return (arr || []).reduce((acc, v) => acc + (v === "" || v == null || isNaN(v) ? 0 : Number(v)), 0);
     }
 
-    function updateCrTotalCells(subject) {
-      const cr = ensureClassRecord(subject);
+    function updateCrTotalCells() {
+      const cr = getActiveCr();
+      if (!cr) return;
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt("hps-ww-tot", sumArr(cr.hps.ww));
       setTxt("hps-pt-tot", sumArr(cr.hps.pt));
@@ -1597,27 +1737,24 @@
     }
 
     function renderClassRecord() {
-      const subSel = document.getElementById("crSubjectSelect");
+      const cr = getActiveCr();
       const container = document.getElementById("crTableContainer");
-      if (!subSel || !container) return;
-      const subject = subSel.value;
-      if (!subject) {
-        container.innerHTML = `<p class="p-8 text-center text-xs text-slate-400">Select a subject first.</p>`;
-        return;
-      }
+      renderCrTabsBar();
+      updateActiveBanner(cr);
 
-      const cr = ensureClassRecord(subject);
+      if (!cr || !container) return;
+
+      const subSel = document.getElementById("crSubjectSelect");
       const gradeEl = document.getElementById("crGradeInput");
       const secEl = document.getElementById("crSectionInput");
+      if (subSel && document.activeElement !== subSel) subSel.value = cr.subject || SUBJECT_OPTIONS[0];
       if (gradeEl && document.activeElement !== gradeEl) gradeEl.value = cr.grade || "";
       if (secEl && document.activeElement !== secEl) secEl.value = cr.section || "";
-      updateActiveBanner(subject, cr);
 
       const { boys, girls } = splitAndSortStudents(cr.students);
-      const escSub = escapeHtml(subject).replace(/'/g, "\\'");
 
       if (!cr.students.length) {
-        container.innerHTML = `<p class="p-10 text-center text-xs text-slate-400">No students in <strong>${escapeHtml(subject)}</strong> yet. Use <strong>Import E-Class Record</strong>, <strong>Import from Attendance</strong>, or <strong>Add Student Manually</strong> above.</p>`;
+        container.innerHTML = `<p class="p-10 text-center text-xs text-slate-400">No students in <strong>${escapeHtml(formatCrTabLabel(cr))}</strong> yet. Use <strong>Import E-Class Record</strong>, <strong>Import from Attendance</strong>, or <strong>Add Student Manually</strong> above.</p>`;
         return;
       }
 
@@ -1626,14 +1763,14 @@
           <td class="sticky left-0 bg-white z-10 py-2 pl-3 pr-2 font-medium text-slate-800 whitespace-nowrap border-r border-slate-100">
             <div class="flex items-center justify-between gap-2">
               <span>${startNum + i}. ${escapeHtml(s.name)}</span>
-              <button onclick="removeStudentFromRecord('${escSub}','${s.id}')" class="text-[10px] font-bold text-rose-400 hover:text-rose-600" title="Remove">✕</button>
+              <button onclick="removeStudentFromRecord('${s.id}')" class="text-[10px] font-bold text-rose-400 hover:text-rose-600" title="Remove">✕</button>
             </div>
           </td>
-          ${[0,1,2,3,4].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.ww[idx] ?? ""}" oninput="updateCrScore('${escSub}','${s.id}','ww',${idx},this.value)" /></td>`).join("")}
+          ${[0,1,2,3,4].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.ww[idx] ?? ""}" oninput="updateCrScore('${s.id}','ww',${idx},this.value)" /></td>`).join("")}
           <td id="tot-ww-${s.id}" class="px-2 py-1.5 text-center font-bold text-indigo-700 bg-indigo-50/40">${sumArr(s.ww)}</td>
-          ${[0,1,2].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.pt[idx] ?? ""}" oninput="updateCrScore('${escSub}','${s.id}','pt',${idx},this.value)" /></td>`).join("")}
+          ${[0,1,2].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.pt[idx] ?? ""}" oninput="updateCrScore('${s.id}','pt',${idx},this.value)" /></td>`).join("")}
           <td id="tot-pt-${s.id}" class="px-2 py-1.5 text-center font-bold text-violet-700 bg-violet-50/40">${sumArr(s.pt)}</td>
-          ${[0,1,2].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.ex[idx] ?? ""}" oninput="updateCrScore('${escSub}','${s.id}','ex',${idx},this.value)" /></td>`).join("")}
+          ${[0,1,2].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.ex[idx] ?? ""}" oninput="updateCrScore('${s.id}','ex',${idx},this.value)" /></td>`).join("")}
           <td id="tot-ex-${s.id}" class="px-2 py-1.5 text-center font-bold text-fuchsia-700 bg-fuchsia-50/40">${sumArr(s.ex)}</td>
         </tr>`).join("");
 
@@ -1665,20 +1802,20 @@
               </tr>
               <tr class="bg-amber-50/80 border-b border-amber-200 text-[11px]">
                 <td class="sticky left-0 z-10 bg-amber-50 px-3 py-1.5 font-bold text-amber-900 border-r border-amber-200">Highest Possible Score</td>
-                ${[0,1,2,3,4].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.ww[idx] ?? ""}" oninput="updateCrHps('${escSub}','ww',${idx},this.value)" /></td>`).join("")}
+                ${[0,1,2,3,4].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.ww[idx] ?? ""}" oninput="updateCrHps('ww',${idx},this.value)" /></td>`).join("")}
                 <td id="hps-ww-tot" class="px-2 py-1 text-center font-extrabold text-indigo-800">${sumArr(cr.hps.ww)}</td>
-                ${[0,1,2].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.pt[idx] ?? ""}" oninput="updateCrHps('${escSub}','pt',${idx},this.value)" /></td>`).join("")}
+                ${[0,1,2].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.pt[idx] ?? ""}" oninput="updateCrHps('pt',${idx},this.value)" /></td>`).join("")}
                 <td id="hps-pt-tot" class="px-2 py-1 text-center font-extrabold text-violet-800">${sumArr(cr.hps.pt)}</td>
-                ${[0,1,2].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.ex[idx] ?? ""}" oninput="updateCrHps('${escSub}','ex',${idx},this.value)" /></td>`).join("")}
+                ${[0,1,2].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.ex[idx] ?? ""}" oninput="updateCrHps('ex',${idx},this.value)" /></td>`).join("")}
                 <td id="hps-ex-tot" class="px-2 py-1 text-center font-extrabold text-fuchsia-800">${sumArr(cr.hps.ex)}</td>
               </tr>
               <tr class="bg-slate-50 border-b border-slate-200 text-[10px]">
                 <td class="sticky left-0 z-10 bg-slate-50 px-3 py-1.5 font-bold text-slate-600 border-r border-slate-200">Date Recorded</td>
-                ${[0,1,2,3,4].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.ww[idx] ?? ""}" onchange="updateCrDate('${escSub}','ww',${idx},this.value)" /></td>`).join("")}
+                ${[0,1,2,3,4].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.ww[idx] ?? ""}" onchange="updateCrDate('ww',${idx},this.value)" /></td>`).join("")}
                 <td class="px-2 py-1 text-center text-slate-400">—</td>
-                ${[0,1,2].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.pt[idx] ?? ""}" onchange="updateCrDate('${escSub}','pt',${idx},this.value)" /></td>`).join("")}
+                ${[0,1,2].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.pt[idx] ?? ""}" onchange="updateCrDate('pt',${idx},this.value)" /></td>`).join("")}
                 <td class="px-2 py-1 text-center text-slate-400">—</td>
-                ${[0,1,2].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.ex[idx] ?? ""}" onchange="updateCrDate('${escSub}','ex',${idx},this.value)" /></td>`).join("")}
+                ${[0,1,2].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.ex[idx] ?? ""}" onchange="updateCrDate('ex',${idx},this.value)" /></td>`).join("")}
                 <td class="px-2 py-1 text-center text-slate-400">—</td>
               </tr>
             </thead>
@@ -1691,9 +1828,8 @@
     }
 
     function exportClassRecordExcel() {
-      const subject = document.getElementById("crSubjectSelect").value;
-      if (!subject) return;
-      const cr = ensureClassRecord(subject);
+      const cr = getActiveCr();
+      if (!cr) return;
       const { boys, girls } = splitAndSortStudents(cr.students);
 
       if (!cr.students.length) {
@@ -1701,10 +1837,9 @@
         return;
       }
 
-      const tpl = eClassTemplates[subject];
-      const titleLabel = [cr.grade, cr.section, subject].filter(Boolean).join("_").replace(/[\\/?*[\]:\s]+/g, "_");
+      const tpl = eClassTemplates[cr.id];
+      const titleLabel = [cr.grade, cr.section, cr.subject].filter(Boolean).join("_").replace(/[\\/?*[\]:\s]+/g, "_");
 
-      // If an E-Class Record template was uploaded, inject scores directly into it
       if (tpl && tpl.wb && tpl.sheetName) {
         const ws = tpl.wb.Sheets[tpl.sheetName];
         const setCellNum = (r, c, val) => {
@@ -1726,52 +1861,21 @@
         return;
       }
 
-      // Standard formatted Excel export fallback
-      const headerTitle = [cr.grade, cr.section, subject].filter(Boolean).join(" - ").toUpperCase();
+      const headerTitle = formatCrTabLabel(cr).toUpperCase();
       const rows = [
         [`CLASS RECORD - ${headerTitle}`],
-        [
-          "Group", "No.", "Learner's Name",
-          "WW1", "WW2", "WW3", "WW4", "WW5", "WW Total",
-          "PT1", "PT2", "PT3", "PT Total",
-          "EX1", "EX2", "EX3", "EX Total"
-        ],
-        [
-          "", "", "HIGHEST POSSIBLE SCORE",
-          ...cr.hps.ww.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.ww),
-          ...cr.hps.pt.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.pt),
-          ...cr.hps.ex.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.ex)
-        ],
-        [
-          "", "", "DATE RECORDED",
-          ...cr.dates.ww.map((v) => v || ""), "",
-          ...cr.dates.pt.map((v) => v || ""), "",
-          ...cr.dates.ex.map((v) => v || ""), ""
-        ]
+        ["Group", "No.", "Learner's Name", "WW1", "WW2", "WW3", "WW4", "WW5", "WW Total", "PT1", "PT2", "PT3", "PT Total", "EX1", "EX2", "EX3", "EX Total"],
+        ["", "", "HIGHEST POSSIBLE SCORE", ...cr.hps.ww.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.ww), ...cr.hps.pt.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.pt), ...cr.hps.ex.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.ex)],
+        ["", "", "DATE RECORDED", ...cr.dates.ww.map((v) => v || ""), "", ...cr.dates.pt.map((v) => v || ""), "", ...cr.dates.ex.map((v) => v || ""), ""]
       ];
 
       if (boys.length) {
         rows.push(["BOYS"]);
-        boys.forEach((s, i) => {
-          rows.push([
-            "Boy", i + 1, s.name,
-            ...s.ww.map((v) => v === "" ? "" : Number(v)), sumArr(s.ww),
-            ...s.pt.map((v) => v === "" ? "" : Number(v)), sumArr(s.pt),
-            ...s.ex.map((v) => v === "" ? "" : Number(v)), sumArr(s.ex)
-          ]);
-        });
+        boys.forEach((s, i) => rows.push(["Boy", i + 1, s.name, ...s.ww.map((v) => v === "" ? "" : Number(v)), sumArr(s.ww), ...s.pt.map((v) => v === "" ? "" : Number(v)), sumArr(s.pt), ...s.ex.map((v) => v === "" ? "" : Number(v)), sumArr(s.ex)]));
       }
-
       if (girls.length) {
         rows.push(["GIRLS"]);
-        girls.forEach((s, i) => {
-          rows.push([
-            "Girl", i + 1, s.name,
-            ...s.ww.map((v) => v === "" ? "" : Number(v)), sumArr(s.ww),
-            ...s.pt.map((v) => v === "" ? "" : Number(v)), sumArr(s.pt),
-            ...s.ex.map((v) => v === "" ? "" : Number(v)), sumArr(s.ex)
-          ]);
-        });
+        girls.forEach((s, i) => rows.push(["Girl", i + 1, s.name, ...s.ww.map((v) => v === "" ? "" : Number(v)), sumArr(s.ww), ...s.pt.map((v) => v === "" ? "" : Number(v)), sumArr(s.pt), ...s.ex.map((v) => v === "" ? "" : Number(v)), sumArr(s.ex)]));
       }
 
       const ws = XLSX.utils.aoa_to_sheet(rows);
@@ -1782,7 +1886,7 @@
         { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 10 }
       ];
       const wb = XLSX.utils.book_new();
-      const safeSheet = subject.replace(/[\\/?*[\]:]/g, "").slice(0, 31) || "Class Record";
+      const safeSheet = formatCrTabLabel(cr).replace(/[\\/?*[\]:]/g, "").slice(0, 31) || "Class Record";
       XLSX.utils.book_append_sheet(wb, ws, safeSheet);
       XLSX.writeFile(wb, `Class_Record_${titleLabel}_${getTodayISO()}.xlsx`);
       showToast("Excel file exported");
