@@ -18,7 +18,7 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- SheetJS for real Excel (.xlsx) Export -->
+  <!-- SheetJS for real Excel (.xlsx) Import & Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <!-- Firebase v10 Compat SDKs -->
@@ -97,6 +97,23 @@
       outline: none;
       border-color: #6366f1;
       background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+    }
+
+    .date-input-cr {
+      width: 58px;
+      text-align: center;
+      padding: 3px 2px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 10px;
+      font-weight: 600;
+      color: #334155;
+      background: #ffffff;
+    }
+    .date-input-cr:focus {
+      outline: none;
+      border-color: #6366f1;
       box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
     }
   </style>
@@ -346,54 +363,84 @@
       </section>
 
       <!-- ===================================================================== -->
-      <!-- CLASS RECORD TAB (NEW)                                                -->
+      <!-- CLASS RECORD TAB (ENHANCED)                                           -->
       <!-- ===================================================================== -->
       <section id="tab-record" class="tab-panel hidden space-y-4">
+
+        <!-- Active Class Tab Strip (shows which class is being recorded) -->
+        <div class="rounded-2xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 p-3.5 text-white shadow-md flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-100">Currently Recording</p>
+            <p id="crActiveBanner" class="text-sm font-bold leading-tight">Select a subject</p>
+          </div>
+          <span id="crTemplateBadge" class="hidden rounded-full bg-white/20 border border-white/30 px-3 py-1 text-[10px] font-bold text-white">
+            E-Class Record Template Linked
+          </span>
+        </div>
+
         <div class="rounded-3xl border border-indigo-100 bg-white/95 p-5 shadow-sm space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h3 class="text-base font-bold text-slate-900">Class Record</h3>
               <p class="text-xs text-slate-500">5 Written Works • 3 Performance Tasks • 3 Examinations</p>
             </div>
-            <button onclick="exportClassRecordExcel()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition">
-              Export to Excel (.xlsx)
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="openClearScoresModal()" class="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2 text-xs font-bold text-amber-800 hover:bg-amber-100 active:scale-95 transition">
+                Clear Scores
+              </button>
+              <button onclick="deleteCurrentSubject()" class="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-xs font-bold text-rose-600 hover:bg-rose-100 active:scale-95 transition">
+                Delete Class
+              </button>
+              <button onclick="exportClassRecordExcel()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition">
+                Export to Excel (.xlsx)
+              </button>
+            </div>
           </div>
 
-          <!-- Subject Selection & Custom Subject -->
-          <div class="grid gap-3 sm:grid-cols-2">
+          <!-- Subject (Selection Only) + Grade & Section -->
+          <div class="grid gap-3 sm:grid-cols-3">
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Select Subject</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Subject</label>
               <select id="crSubjectSelect" onchange="renderClassRecord()" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Add Custom Subject</label>
-              <div class="flex gap-2">
-                <input id="crNewSubjectInput" type="text" placeholder="e.g., Grade 6 Mathematics" class="flex-1 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
-                <button onclick="addCustomSubject()" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 shrink-0">Add</button>
-              </div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Grade Level</label>
+              <input id="crGradeInput" type="text" placeholder="e.g., Grade 6" onchange="updateCrMeta()" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Section</label>
+              <input id="crSectionInput" type="text" placeholder="e.g., Rizal" onchange="updateCrMeta()" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none" />
             </div>
           </div>
 
-          <!-- Import from Attendance OR Manual Add -->
-          <div class="grid gap-3 md:grid-cols-2 pt-3 border-t border-slate-100">
+          <!-- Import E-Class Record / Import from Attendance / Manual Add -->
+          <div class="grid gap-3 md:grid-cols-3 pt-3 border-t border-slate-100">
+            <div class="rounded-2xl bg-emerald-50/70 border border-emerald-200 p-3 space-y-2">
+              <p class="text-xs font-bold text-emerald-900">Import E-Class Record (.xlsx)</p>
+              <label class="flex cursor-pointer items-center justify-center rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-emerald-700 transition">
+                Choose E-Class Record
+                <input type="file" accept=".xlsx,.xls" onchange="importEClassRecord(event)" class="hidden" />
+              </label>
+              <p id="crTemplateFileLabel" class="text-[10px] font-medium text-emerald-700 truncate">Pulls names & keeps template for export</p>
+            </div>
+
             <div class="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-3 space-y-2">
-              <p class="text-xs font-bold text-indigo-900">Import from Attendance Checker</p>
+              <p class="text-xs font-bold text-indigo-900">Import from Attendance</p>
               <div class="flex gap-2">
-                <select id="crImportClassSelect" class="flex-1 rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none"></select>
-                <button onclick="importStudentsToRecord()" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 shrink-0">Import</button>
+                <select id="crImportClassSelect" class="flex-1 min-w-0 rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none"></select>
+                <button onclick="importStudentsToRecord()" class="rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 shrink-0">Import</button>
               </div>
             </div>
 
             <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
               <p class="text-xs font-bold text-slate-800">Add Student Manually</p>
-              <div class="flex gap-2">
-                <input id="crManualName" type="text" placeholder="Last Name, First Name" onkeydown="if(event.key==='Enter') addManualStudentToRecord()" class="flex-1 min-w-[120px] rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
-                <select id="crManualGender" class="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700">
+              <div class="flex gap-1.5">
+                <input id="crManualName" type="text" placeholder="Last, First" onkeydown="if(event.key==='Enter') addManualStudentToRecord()" class="flex-1 min-w-[90px] rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+                <select id="crManualGender" class="rounded-xl border border-slate-200 bg-white px-1.5 py-1.5 text-xs font-semibold text-slate-700">
                   <option value="M">Boy</option>
                   <option value="F">Girl</option>
                 </select>
-                <button onclick="addManualStudentToRecord()" class="rounded-xl bg-violet-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-violet-700 shrink-0">Add</button>
+                <button onclick="addManualStudentToRecord()" class="rounded-xl bg-violet-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-violet-700 shrink-0">Add</button>
               </div>
             </div>
           </div>
@@ -464,6 +511,38 @@
     </nav>
   </div>
 
+  <!-- Double-Confirmation Modal for Clearing Scores -->
+  <div id="clearScoresModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border border-rose-100 space-y-4">
+      <div>
+        <h3 class="text-base font-bold text-slate-900">Clear All Scores?</h3>
+        <p id="clearModalSubtitle" class="mt-1 text-xs text-slate-500">This will erase all WW, PT, and EX student scores for this subject.</p>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="clearStep1" class="space-y-4">
+        <label class="flex items-start gap-2.5 rounded-2xl bg-amber-50 border border-amber-200 p-3 cursor-pointer">
+          <input id="clearAckCheck" type="checkbox" onchange="document.getElementById('clearNextBtn').disabled = !this.checked" class="mt-0.5 h-4 w-4 rounded border-amber-300 text-rose-600 focus:ring-rose-500" />
+          <span class="text-xs font-medium text-amber-900">I understand that clearing scores cannot be undone unless I have a backup.</span>
+        </label>
+        <div class="flex gap-2">
+          <button onclick="closeClearScoresModal()" class="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button id="clearNextBtn" disabled onclick="goToClearStep2()" class="flex-1 rounded-xl bg-amber-500 py-2 text-xs font-bold text-white hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed">Continue</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="clearStep2" class="hidden space-y-3">
+        <p class="text-xs font-medium text-slate-700">Type <strong class="text-rose-600">DELETE</strong> below to permanently clear all scores:</p>
+        <input id="clearConfirmInput" type="text" placeholder="Type DELETE" oninput="document.getElementById('clearConfirmBtn').disabled = (this.value.trim().toUpperCase() !== 'DELETE')" class="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-sm font-bold text-slate-900 uppercase focus:border-rose-500 focus:bg-white focus:outline-none" />
+        <div class="flex gap-2">
+          <button onclick="closeClearScoresModal()" class="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button id="clearConfirmBtn" disabled onclick="executeClearScores()" class="flex-1 rounded-xl bg-rose-600 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed">Clear Scores</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-indigo-950 px-4 py-2 text-xs font-bold text-white opacity-0 shadow-xl transition-opacity duration-200"></div>
 
@@ -512,6 +591,9 @@
       "GMRC / EsP", "MAPEH", "Araling Panlipunan", "TLE", "Computer"
     ];
 
+    // In-memory store for uploaded E-Class Record Excel templates (per subject)
+    const eClassTemplates = {}; // { [subject]: { wb, sheetName, fileName, nameCol, wwCols, ptCols, exCols, rowMap } }
+
     let authMode = "signin";
     let unsubscribeSnapshot = null;
     let syncTimer = null;
@@ -536,7 +618,7 @@
       ],
       attendance: {},
       subjects: [...DEFAULT_SUBJECTS],
-      classRecords: {}, // { [subject]: { hps: { ww: [5], pt: [3], ex: [3] }, students: [{ id, name, gender, ww: [5], pt: [3], ex: [3] }] } }
+      classRecords: {},
       updatedAt: 0
     };
 
@@ -560,12 +642,18 @@
     function ensureClassRecord(subject) {
       if (!appData.classRecords[subject]) {
         appData.classRecords[subject] = {
+          grade: "",
+          section: "",
           hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+          dates: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
           students: []
         };
       }
       const cr = appData.classRecords[subject];
+      if (typeof cr.grade !== "string") cr.grade = "";
+      if (typeof cr.section !== "string") cr.section = "";
       if (!cr.hps) cr.hps = { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] };
+      if (!cr.dates) cr.dates = { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] };
       if (!Array.isArray(cr.students)) cr.students = [];
       return cr;
     }
@@ -610,7 +698,7 @@
       el.textContent = msg;
       el.classList.remove("opacity-0");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("opacity-0"), 2200);
+      toastTimer = setTimeout(() => el.classList.add("opacity-0"), 2400);
     }
 
     // =========================================================================
@@ -1216,19 +1304,203 @@
     // =========================================================================
     // CLASS RECORD FUNCTIONS
     // =========================================================================
-    function addCustomSubject() {
-      const inp = document.getElementById("crNewSubjectInput");
-      const name = inp.value.trim();
-      if (!name) return;
-      if (!appData.subjects.includes(name)) {
-        appData.subjects.push(name);
-      }
-      inp.value = "";
-      syncClassSelects();
-      document.getElementById("crSubjectSelect").value = name;
+    function updateCrMeta() {
+      const subject = document.getElementById("crSubjectSelect").value;
+      if (!subject) return;
+      const cr = ensureClassRecord(subject);
+      cr.grade = document.getElementById("crGradeInput").value.trim();
+      cr.section = document.getElementById("crSectionInput").value.trim();
       saveData();
+      updateActiveBanner(subject, cr);
+    }
+
+    function updateActiveBanner(subject, cr) {
+      const banner = document.getElementById("crActiveBanner");
+      const badge = document.getElementById("crTemplateBadge");
+      const fileLabel = document.getElementById("crTemplateFileLabel");
+      if (!banner) return;
+
+      const gs = [cr.grade, cr.section].filter(Boolean).join(" - ");
+      banner.textContent = gs ? `${gs} • ${subject}` : subject;
+
+      const tpl = eClassTemplates[subject];
+      if (badge) badge.classList.toggle("hidden", !tpl);
+      if (fileLabel) {
+        fileLabel.textContent = tpl
+          ? `Linked: ${tpl.fileName}`
+          : "Pulls names & keeps template for export";
+      }
+    }
+
+    function deleteCurrentSubject() {
+      const subSel = document.getElementById("crSubjectSelect");
+      const subject = subSel.value;
+      if (!subject) return;
+      if (appData.subjects.length <= 1) {
+        showToast("Keep at least one subject");
+        return;
+      }
+      if (!confirm(`Delete "${subject}" and all its recorded scores?`)) return;
+      appData.subjects = appData.subjects.filter((s) => s !== subject);
+      delete appData.classRecords[subject];
+      delete eClassTemplates[subject];
+      saveData();
+      syncClassSelects();
       renderClassRecord();
-      showToast(`Subject "${name}" selected`);
+      showToast(`Deleted "${subject}"`);
+    }
+
+    function openClearScoresModal() {
+      const subject = document.getElementById("crSubjectSelect").value;
+      if (!subject) return;
+      document.getElementById("clearModalSubtitle").textContent =
+        `This will erase all WW, PT, and EX student scores for "${subject}". Student names and HPS stay intact.`;
+      document.getElementById("clearAckCheck").checked = false;
+      document.getElementById("clearNextBtn").disabled = true;
+      document.getElementById("clearConfirmInput").value = "";
+      document.getElementById("clearConfirmBtn").disabled = true;
+      document.getElementById("clearStep1").classList.remove("hidden");
+      document.getElementById("clearStep2").classList.add("hidden");
+      document.getElementById("clearScoresModal").classList.remove("hidden");
+    }
+
+    function goToClearStep2() {
+      document.getElementById("clearStep1").classList.add("hidden");
+      document.getElementById("clearStep2").classList.remove("hidden");
+      document.getElementById("clearConfirmInput").focus();
+    }
+
+    function closeClearScoresModal() {
+      document.getElementById("clearScoresModal").classList.add("hidden");
+    }
+
+    function executeClearScores() {
+      const subject = document.getElementById("crSubjectSelect").value;
+      if (!subject) return;
+      const cr = ensureClassRecord(subject);
+      cr.students.forEach((s) => {
+        s.ww = ["", "", "", "", ""];
+        s.pt = ["", "", ""];
+        s.ex = ["", "", ""];
+      });
+      saveData();
+      closeClearScoresModal();
+      renderClassRecord();
+      showToast(`All scores cleared for ${subject}`);
+    }
+
+    // =========================================================================
+    // IMPORT & EXPORT E-CLASS RECORD TEMPLATE (.xlsx / .xls)
+    // =========================================================================
+    function importEClassRecord(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const subject = document.getElementById("crSubjectSelect").value;
+      if (!subject) return;
+
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+
+          // Prefer sheet containing "INPUT" or first sheet
+          let sheetName = wb.SheetNames.find((n) => /input/i.test(n)) || wb.SheetNames[0];
+          const ws = wb.Sheets[sheetName];
+          const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+
+          // Detect name column and MALE / FEMALE rows
+          let nameCol = 1; // Default Column B
+          let gender = null;
+          let added = 0;
+          const rowMap = {}; // lowercase name -> 0-based row index
+          const cr = ensureClassRecord(subject);
+
+          // Find name column by looking for "MALE" / "LEARNERS' NAMES"
+          for (let r = 0; r < Math.min(aoa.length, 40); r++) {
+            const row = aoa[r] || [];
+            for (let c = 0; c < Math.min(row.length, 6); c++) {
+              const cell = String(row[c] || "").trim().toUpperCase();
+              if (cell === "MALE" || cell === "BOYS" || cell.includes("LEARNER") && cell.includes("NAME")) {
+                nameCol = c;
+                break;
+              }
+            }
+          }
+
+          // Standard DepEd E-Class Record fallback columns (0-based)
+          // Col F..J (5..9) = WW1..WW5, Col S..U (18..20) = PT1..PT3, Col AF..AH (31..33) = EX/QA
+          const wwCols = [5, 6, 7, 8, 9];
+          const ptCols = [18, 19, 20];
+          const exCols = [31, 32, 33];
+
+          for (let r = 0; r < aoa.length; r++) {
+            const row = aoa[r] || [];
+            const rawVal = String(row[nameCol] || "").trim();
+            if (!rawVal) continue;
+            const upper = rawVal.toUpperCase();
+
+            if (upper === "MALE" || upper === "BOYS") {
+              gender = "M";
+              continue;
+            }
+            if (upper === "FEMALE" || upper === "GIRLS") {
+              gender = "F";
+              continue;
+            }
+            if (!gender) continue;
+
+            // Skip header/summary noise rows
+            if (
+              upper.startsWith("HIGHEST") ||
+              upper.startsWith("LEARNERS") ||
+              upper.startsWith("DEPED") ||
+              upper.startsWith("REGION") ||
+              upper.startsWith("DIVISION") ||
+              upper.startsWith("TOTAL") ||
+              rawVal.length < 3 ||
+              /^\d+$/.test(rawVal)
+            ) {
+              continue;
+            }
+
+            rowMap[rawVal.toLowerCase()] = r;
+            const exists = cr.students.some((s) => s.name.toLowerCase() === rawVal.toLowerCase());
+            if (!exists) {
+              cr.students.push({
+                id: "crs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+                name: rawVal,
+                gender,
+                ww: ["", "", "", "", ""],
+                pt: ["", "", ""],
+                ex: ["", "", ""]
+              });
+              added++;
+            }
+          }
+
+          eClassTemplates[subject] = {
+            wb,
+            sheetName,
+            fileName: file.name,
+            nameCol,
+            wwCols,
+            ptCols,
+            exCols,
+            rowMap
+          };
+
+          saveData();
+          renderClassRecord();
+          showToast(`Imported ${added} learner${added === 1 ? "" : "s"} from ${file.name}`);
+        } catch (err) {
+          console.error(err);
+          showToast("Could not read Excel file");
+        } finally {
+          e.target.value = "";
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     function importStudentsToRecord() {
@@ -1292,6 +1564,12 @@
       updateCrTotalCells(subject);
     }
 
+    function updateCrDate(subject, cat, idx, val) {
+      const cr = ensureClassRecord(subject);
+      cr.dates[cat][idx] = val || "";
+      saveData();
+    }
+
     function updateCrScore(subject, studentId, cat, idx, val) {
       const cr = ensureClassRecord(subject);
       const stu = cr.students.find((s) => s.id === studentId);
@@ -1324,16 +1602,22 @@
       if (!subSel || !container) return;
       const subject = subSel.value;
       if (!subject) {
-        container.innerHTML = `<p class="p-8 text-center text-xs text-slate-400">Select or add a subject first.</p>`;
+        container.innerHTML = `<p class="p-8 text-center text-xs text-slate-400">Select a subject first.</p>`;
         return;
       }
 
       const cr = ensureClassRecord(subject);
+      const gradeEl = document.getElementById("crGradeInput");
+      const secEl = document.getElementById("crSectionInput");
+      if (gradeEl && document.activeElement !== gradeEl) gradeEl.value = cr.grade || "";
+      if (secEl && document.activeElement !== secEl) secEl.value = cr.section || "";
+      updateActiveBanner(subject, cr);
+
       const { boys, girls } = splitAndSortStudents(cr.students);
       const escSub = escapeHtml(subject).replace(/'/g, "\\'");
 
       if (!cr.students.length) {
-        container.innerHTML = `<p class="p-10 text-center text-xs text-slate-400">No students in <strong>${escapeHtml(subject)}</strong> yet. Use <strong>Import</strong> or <strong>Add Student Manually</strong> above.</p>`;
+        container.innerHTML = `<p class="p-10 text-center text-xs text-slate-400">No students in <strong>${escapeHtml(subject)}</strong> yet. Use <strong>Import E-Class Record</strong>, <strong>Import from Attendance</strong>, or <strong>Add Student Manually</strong> above.</p>`;
         return;
       }
 
@@ -1388,6 +1672,15 @@
                 ${[0,1,2].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.ex[idx] ?? ""}" oninput="updateCrHps('${escSub}','ex',${idx},this.value)" /></td>`).join("")}
                 <td id="hps-ex-tot" class="px-2 py-1 text-center font-extrabold text-fuchsia-800">${sumArr(cr.hps.ex)}</td>
               </tr>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[10px]">
+                <td class="sticky left-0 z-10 bg-slate-50 px-3 py-1.5 font-bold text-slate-600 border-r border-slate-200">Date Recorded</td>
+                ${[0,1,2,3,4].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.ww[idx] ?? ""}" onchange="updateCrDate('${escSub}','ww',${idx},this.value)" /></td>`).join("")}
+                <td class="px-2 py-1 text-center text-slate-400">—</td>
+                ${[0,1,2].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.pt[idx] ?? ""}" onchange="updateCrDate('${escSub}','pt',${idx},this.value)" /></td>`).join("")}
+                <td class="px-2 py-1 text-center text-slate-400">—</td>
+                ${[0,1,2].map((idx) => `<td class="px-0.5 py-1 text-center"><input type="date" class="date-input-cr" value="${cr.dates.ex[idx] ?? ""}" onchange="updateCrDate('${escSub}','ex',${idx},this.value)" /></td>`).join("")}
+                <td class="px-2 py-1 text-center text-slate-400">—</td>
+              </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
               ${boys.length ? `<tr class="bg-sky-100/80"><td colspan="15" class="px-3 py-1.5 font-bold text-sky-900 text-[11px]">👦 BOYS (${boys.length})</td></tr>${renderRows(boys, 1)}` : ""}
@@ -1408,8 +1701,35 @@
         return;
       }
 
+      const tpl = eClassTemplates[subject];
+      const titleLabel = [cr.grade, cr.section, subject].filter(Boolean).join("_").replace(/[\\/?*[\]:\s]+/g, "_");
+
+      // If an E-Class Record template was uploaded, inject scores directly into it
+      if (tpl && tpl.wb && tpl.sheetName) {
+        const ws = tpl.wb.Sheets[tpl.sheetName];
+        const setCellNum = (r, c, val) => {
+          if (val === "" || val == null || isNaN(val)) return;
+          const ref = XLSX.utils.encode_cell({ r, c });
+          ws[ref] = { t: "n", v: Number(val) };
+        };
+
+        cr.students.forEach((s) => {
+          const r = tpl.rowMap[s.name.toLowerCase()];
+          if (r === undefined) return;
+          tpl.wwCols.forEach((c, idx) => setCellNum(r, c, s.ww[idx]));
+          tpl.ptCols.forEach((c, idx) => setCellNum(r, c, s.pt[idx]));
+          tpl.exCols.forEach((c, idx) => setCellNum(r, c, s.ex[idx]));
+        });
+
+        XLSX.writeFile(tpl.wb, `EClass_Record_${titleLabel}_${getTodayISO()}.xlsx`);
+        showToast("Exported into your E-Class Record template");
+        return;
+      }
+
+      // Standard formatted Excel export fallback
+      const headerTitle = [cr.grade, cr.section, subject].filter(Boolean).join(" - ").toUpperCase();
       const rows = [
-        [`CLASS RECORD - ${subject.toUpperCase()}`],
+        [`CLASS RECORD - ${headerTitle}`],
         [
           "Group", "No.", "Learner's Name",
           "WW1", "WW2", "WW3", "WW4", "WW5", "WW Total",
@@ -1421,6 +1741,12 @@
           ...cr.hps.ww.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.ww),
           ...cr.hps.pt.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.pt),
           ...cr.hps.ex.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.ex)
+        ],
+        [
+          "", "", "DATE RECORDED",
+          ...cr.dates.ww.map((v) => v || ""), "",
+          ...cr.dates.pt.map((v) => v || ""), "",
+          ...cr.dates.ex.map((v) => v || ""), ""
         ]
       ];
 
@@ -1451,14 +1777,14 @@
       const ws = XLSX.utils.aoa_to_sheet(rows);
       ws["!cols"] = [
         { wch: 8 }, { wch: 5 }, { wch: 30 },
-        { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 10 },
-        { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 10 },
-        { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 10 }
+        { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 10 },
+        { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 10 },
+        { wch: 11 }, { wch: 11 }, { wch: 11 }, { wch: 10 }
       ];
       const wb = XLSX.utils.book_new();
       const safeSheet = subject.replace(/[\\/?*[\]:]/g, "").slice(0, 31) || "Class Record";
       XLSX.utils.book_append_sheet(wb, ws, safeSheet);
-      XLSX.writeFile(wb, `Class_Record_${safeSheet.replace(/\s+/g, "_")}_${getTodayISO()}.xlsx`);
+      XLSX.writeFile(wb, `Class_Record_${titleLabel}_${getTodayISO()}.xlsx`);
       showToast("Excel file exported");
     }
 
