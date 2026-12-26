@@ -346,7 +346,7 @@
       </section>
 
       <!-- ===================================================================== -->
-      <!-- CLASS RECORD TAB (CLEAN, ENGAGING & STREAMLINED)                      -->
+      <!-- CLASS RECORD TAB (CLEAN, ENGAGING & STRICT E-CLASS IMPORTER)          -->
       <!-- ===================================================================== -->
       <section id="tab-record" class="tab-panel hidden space-y-4">
 
@@ -436,7 +436,7 @@
           </div>
         </div>
 
-        <!-- 4. Collapsible Learners Drawer (keeps table front and center) -->
+        <!-- 4. Collapsible Learners Drawer -->
         <div id="crAddDrawer" class="hidden grid gap-3 md:grid-cols-2">
           <div class="rounded-2xl bg-white border border-indigo-100 p-3.5 shadow-sm space-y-2">
             <p class="text-xs font-bold text-indigo-900">Import from Attendance Class</p>
@@ -1385,7 +1385,9 @@
       showToast(`All scores cleared for ${formatCrTabLabel(cr)}`);
     }
 
-    // PROGRESS BAR + ROBUST MULTI-SHEET E-CLASS RECORD IMPORTER
+    // =========================================================================
+    // STRICT E-CLASS RECORD IMPORTER (HANDLES MERGED CELLS & VARYING LAYOUTS)
+    // =========================================================================
     function setImportProgress(visible, pct, label) {
       const wrap = document.getElementById("crImportProgressWrap");
       const bar = document.getElementById("crImportProgressBar");
@@ -1398,81 +1400,43 @@
       if (lblEl && label) lblEl.textContent = label;
     }
 
+    function cleanExcelText(val) {
+      return String(val ?? "")
+        .replace(/[\r\n\t]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function normalizeHeader(val) {
+      return cleanExcelText(val).toUpperCase().replace(/[^A-Z]/g, "");
+    }
+
     function isNoiseRowText(txt) {
-      const u = txt.toUpperCase().replace(/[^A-Z0-9\s]/g, "").trim();
-      if (!u || u.length < 3 || /^\d+$/.test(u)) return true;
-      const skipPrefixes = [
-        "HIGHEST", "LEARNERS", "DEPED", "REGION", "DIVISION", "SCHOOL",
-        "DISTRICT", "GRADE", "SECTION", "TEACHER", "SUBJECT", "QUARTER",
-        "TERM", "TOTAL", "MALE", "FEMALE", "BOYS", "GIRLS", "WRITTEN",
-        "PERFORMANCE", "QUARTERLY", "INITIAL", "INPUT", "RECORD", "SUMMARY",
-        "PREPARED", "CHECKED", "APPROVED", "SIGNATURE", "DATE", "NO"
+      const cleaned = cleanExcelText(txt);
+      if (cleaned.length < 3) return true;
+      if (/^\d+([.,]\d+)?$/.test(cleaned)) return true;
+
+      const u = cleaned.toUpperCase();
+      const blocked = [
+        "HIGHEST POSSIBLE SCORE", "HIGHEST POSSIBLE", "HPS",
+        "LEARNERS' NAMES", "LEARNERS NAMES", "LEARNER'S NAME", "LEARNER NAME",
+        "DEPED", "DEPARTMENT OF EDUCATION", "REGION", "DIVISION",
+        "SCHOOL NAME", "SCHOOL ID", "SCHOOL YEAR", "DISTRICT",
+        "GRADE & SECTION", "GRADE LEVEL", "SECTION", "TEACHER", "SUBJECT",
+        "QUARTER", "TERM", "TOTAL", "INITIAL GRADE", "QUARTERLY GRADE",
+        "WRITTEN WORKS", "PERFORMANCE TASKS", "QUARTERLY ASSESSMENT",
+        "INPUT DATA", "CLASS RECORD", "SUMMARY", "PREPARED BY",
+        "CHECKED BY", "APPROVED BY", "NOTED BY", "SIGNATURE", "DATE",
+        "NO.", "NAME", "MALE", "FEMALE", "BOYS", "GIRLS", "M", "F",
+        "WEIGHTED SCORE", "PERCENTAGE SCORE", "AVERAGE", "REMARKS",
+        "PASSED", "FAILED", "COMPOSITE", "TRANSMUTED"
       ];
-      return skipPrefixes.some((p) => u === p || u.startsWith(p + " ") || u.startsWith(p + ":"));
-    }
+      if (blocked.some((b) => u === b || u.startsWith(b + ":") || u.startsWith(b + " ("))) {
+        return true;
+      }
 
-    // E-Class import helpers
-    const LABEL_MALE = ["MALE", "BOYS"];
-    const LABEL_FEMALE = ["FEMALE", "GIRLS"];
-
-    function cellLetters(v) {
-      return String(v ?? "").toUpperCase().replace(/[^A-Z]/g, "");
-    }
-
-    function cleanLearnerCell(v) {
-      return String(v ?? "").trim().replace(/^\d+[\.\)]\s*/, "").replace(/\s+/g, " ").trim();
-    }
-
-    function isLearnerName(txt) {
-      if (!txt || !/[A-Za-z]{2,}/.test(txt) || /\d/.test(txt)) return false;
-      const words = txt.split(/[\s,]+/).filter(Boolean);
-      if (words.length < 2 && !txt.includes(",")) return false;
-      return !isNoiseRowText(txt);
-    }
-
-    function genderLabelOf(cells) {
-      const letters = cells.map(cellLetters);
-      if (letters.some((a) => LABEL_MALE.includes(a))) return "M";
-      if (letters.some((a) => LABEL_FEMALE.includes(a))) return "F";
-      return null;
-    }
-
-    // Reads one sheet. The name column is the column holding the most name-like
-    // cells. MALE / FEMALE labels are read from any column, and a label on its own
-    // row starts a section for the names below it.
-    function parseEClassSheet(aoa, rowOffset) {
-      const score = {};
-      aoa.forEach((row) => {
-        (row || []).forEach((v, c) => {
-          if (isLearnerName(cleanLearnerCell(v))) score[c] = (score[c] || 0) + 1;
-        });
-      });
-      const cols = Object.keys(score);
-      if (!cols.length) return { nameCol: -1, found: [], rowMap: {} };
-      const nameCol = Number(cols.reduce((a, b) => (score[b] > score[a] ? b : a)));
-
-      // If the sheet has no gender labels at all, default the names to Boys.
-      const hasLabels = aoa.some((row) => genderLabelOf(row || []) !== null);
-      let sectionGender = hasLabels ? null : "M";
-      const found = [];
-      const rowMap = {};
-
-      aoa.forEach((row, r) => {
-        const cells = row || [];
-        const rowGender = genderLabelOf(cells);
-        const name = cleanLearnerCell(cells[nameCol]);
-        if (!isLearnerName(name)) {
-          if (rowGender) sectionGender = rowGender;
-          return;
-        }
-        const gender = rowGender || sectionGender;
-        if (!gender) return;
-        const key = name.toLowerCase();
-        if (rowMap[key] !== undefined) return;
-        found.push({ name, gender, rowIdx: r + rowOffset });
-        rowMap[key] = r + rowOffset;
-      });
-      return { nameCol, found, rowMap };
+      if (!/[A-Za-z]{2,}/.test(cleaned)) return true;
+      return false;
     }
 
     function importEClassRecord(e) {
@@ -1481,41 +1445,136 @@
       const cr = getActiveCr();
       if (!cr) return;
 
-      setImportProgress(true, 15, `Reading ${file.name}...`);
+      setImportProgress(true, 10, `Opening ${file.name}...`);
 
       const reader = new FileReader();
       reader.onprogress = (pe) => {
         if (pe.lengthComputable) {
-          const p = Math.min(60, Math.round((pe.loaded / pe.total) * 60));
-          setImportProgress(true, p, `Loading ${file.name}...`);
+          const p = Math.min(55, Math.round((pe.loaded / pe.total) * 55));
+          setImportProgress(true, p, `Reading ${file.name}...`);
         }
       };
 
       reader.onload = (evt) => {
-        setImportProgress(true, 75, "Scanning sheets for learner names...");
+        setImportProgress(true, 70, "Scanning workbook for learner names...");
         setTimeout(() => {
           try {
             const data = new Uint8Array(evt.target.result);
-            const wb = XLSX.read(data, { type: "array" });
+            const wb = XLSX.read(data, { type: "array", cellFormula: true, cellDates: true });
 
-            // Input sheets are checked first, then every other sheet.
-            const orderedSheets = [
-              ...wb.SheetNames.filter((n) => /input/i.test(n)),
-              ...wb.SheetNames.filter((n) => !/input/i.test(n))
-            ];
+            if (!wb.SheetNames || !wb.SheetNames.length) {
+              throw new Error("Excel file has no sheets.");
+            }
 
-            let best = { sheet: orderedSheets[0], nameCol: 1, found: [], rowMap: {} };
+            const priorityScore = (name) => {
+              const u = name.toUpperCase();
+              if (u.includes("INPUT")) return 100;
+              if (u.includes("CLASS RECORD") || u.includes("RECORD")) return 80;
+              if (/\b(Q[1-4]|QUARTER|TERM)\b/.test(u)) return 60;
+              return 10;
+            };
+            const orderedSheets = [...wb.SheetNames].sort((a, b) => priorityScore(b) - priorityScore(a));
+
+            let bestResult = { sheetName: orderedSheets[0], nameCol: 1, found: [], rowMap: {} };
+
             for (const sName of orderedSheets) {
               const ws = wb.Sheets[sName];
-              const range = ws["!ref"] ? XLSX.utils.decode_range(ws["!ref"]) : { s: { r: 0 } };
-              const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-              const parsed = parseEClassSheet(aoa, range.s.r);
-              if (parsed.found.length > best.found.length) best = { sheet: sName, ...parsed };
-              if (parsed.found.length && /input/i.test(sName)) break;
+              if (!ws || !ws["!ref"]) continue;
+
+              const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+              if (!aoa.length) continue;
+
+              let malePos = null;
+              let femalePos = null;
+
+              for (let r = 0; r < aoa.length; r++) {
+                const row = aoa[r] || [];
+                for (let c = 0; c < Math.min(row.length, 10); c++) {
+                  const norm = normalizeHeader(row[c]);
+                  if (!malePos && (norm === "MALE" || norm === "BOYS" || norm === "MALELEARNERS" || norm === "MALELIST")) {
+                    malePos = { r, c };
+                  }
+                  if (!femalePos && (norm === "FEMALE" || norm === "GIRLS" || norm === "FEMALELEARNERS" || norm === "FEMALELIST")) {
+                    femalePos = { r, c };
+                  }
+                }
+              }
+
+              if (!malePos && !femalePos) continue;
+
+              const candidateCols = new Set();
+              if (malePos) { candidateCols.add(malePos.c); candidateCols.add(malePos.c + 1); }
+              if (femalePos) { candidateCols.add(femalePos.c); candidateCols.add(femalePos.c + 1); }
+
+              const startRow = malePos ? malePos.r : femalePos.r;
+              let bestColForSheet = malePos ? malePos.c : femalePos.c;
+              let bestColFound = [];
+              let bestColMap = {};
+
+              for (const colIdx of candidateCols) {
+                let gender = malePos ? "M" : "F";
+                const found = [];
+                const rowMap = {};
+
+                for (let r = startRow; r < aoa.length; r++) {
+                  const row = aoa[r] || [];
+                  const rawCell = row[colIdx];
+                  const headerCheck = normalizeHeader(row[malePos ? malePos.c : colIdx]);
+                  const rawNorm = normalizeHeader(rawCell);
+
+                  if (headerCheck === "MALE" || headerCheck === "BOYS" || rawNorm === "MALE" || rawNorm === "BOYS") {
+                    gender = "M";
+                    continue;
+                  }
+                  if (headerCheck === "FEMALE" || headerCheck === "GIRLS" || rawNorm === "FEMALE" || rawNorm === "GIRLS") {
+                    gender = "F";
+                    continue;
+                  }
+
+                  const cleaned = cleanExcelText(rawCell).replace(/^\d+[\.\)\-]\s*/, "").trim();
+                  if (!cleaned) continue;
+                  if (isNoiseRowText(cleaned)) continue;
+                  if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(cleaned)) continue;
+
+                  found.push({ name: cleaned, gender, rowIdx: r });
+                  rowMap[cleaned.toLowerCase()] = r;
+                }
+
+                if (found.length > bestColFound.length) {
+                  bestColFound = found;
+                  bestColForSheet = colIdx;
+                  bestColMap = rowMap;
+                }
+              }
+
+              if (bestColFound.length > bestResult.found.length) {
+                bestResult = {
+                  sheetName: sName,
+                  nameCol: bestColForSheet,
+                  found: bestColFound,
+                  rowMap: bestColMap
+                };
+              }
+
+              if (bestColFound.length >= 5 && sName.toUpperCase().includes("INPUT")) {
+                break;
+              }
+            }
+
+            if (bestResult.found.length === 0) {
+              setImportProgress(false, 0, "");
+              console.warn("E-Class Import Debug — Sheets found:", wb.SheetNames);
+              alert(
+                "No learner names were detected in this file.\n\n" +
+                "Sheets checked: " + wb.SheetNames.join(", ") + "\n\n" +
+                "Make sure the sheet has a \"MALE\" or \"BOYS\" header above the names and a \"FEMALE\" or \"GIRLS\" header below."
+              );
+              return;
             }
 
             let added = 0;
-            best.found.forEach((item) => {
+            let skipped = 0;
+            bestResult.found.forEach((item) => {
               const exists = cr.students.some((s) => s.name.toLowerCase() === item.name.toLowerCase());
               if (!exists) {
                 cr.students.push({
@@ -1527,42 +1586,41 @@
                   ex: ["", "", ""]
                 });
                 added++;
+              } else {
+                skipped++;
               }
             });
-            console.info("E-Class import:", best.sheet, "name column", best.nameCol, "names found", best.found.length);
 
-            if (best.found.length) {
-              eClassTemplates[cr.id] = {
-                wb,
-                sheetName: best.sheet,
-                fileName: file.name,
-                nameCol: best.nameCol,
-                wwCols: [5, 6, 7, 8, 9],
-                ptCols: [18, 19, 20],
-                exCols: [31, 32, 33],
-                rowMap: best.rowMap
-              };
-            }
+            eClassTemplates[cr.id] = {
+              wb,
+              sheetName: bestResult.sheetName,
+              fileName: file.name,
+              nameCol: bestResult.nameCol,
+              wwCols: [5, 6, 7, 8, 9],
+              ptCols: [18, 19, 20],
+              exCols: [31, 32, 33],
+              rowMap: bestResult.rowMap
+            };
 
+            setImportProgress(
+              true,
+              100,
+              `Imported ${added} new name${added === 1 ? "" : "s"}${skipped ? ` (${skipped} already listed)` : ""} from "${bestResult.sheetName}".`
+            );
             saveData();
             renderClassRecord();
-            if (best.found.length) {
-              setImportProgress(true, 100, `Done! Imported ${added} learner${added === 1 ? "" : "s"} from ${best.sheet}.`);
-              showToast(added > 0 ? `Imported ${added} names from ${best.sheet}` : `No new names found in ${file.name}`);
-            } else {
-              setImportProgress(true, 100, "No learner names found in this file.");
-              showToast("No learner names found. Check the file layout.");
-            }
-            setTimeout(() => setImportProgress(false, 0, ""), 1800);
+            showToast(`Imported ${added} name${added === 1 ? "" : "s"} from ${bestResult.sheetName}`);
+            setTimeout(() => setImportProgress(false, 0, ""), 2000);
           } catch (err) {
-            console.error(err);
+            console.error("E-Class Import Error:", err);
             setImportProgress(false, 0, "");
-            showToast("Could not read Excel file");
+            alert("Import failed: " + (err.message || "Could not read Excel file."));
           } finally {
             e.target.value = "";
           }
-        }, 180);
+        }, 150);
       };
+
       reader.readAsArrayBuffer(file);
     }
 
@@ -1803,7 +1861,7 @@
           <div class="${headerBg} px-4 py-2 text-xs font-bold text-white flex items-center justify-between"><span>${emoji} ${title}</span><span>${list.length}</span></div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
-              <thead><tr class="bg-slate-50 border-b border-slate-100 text-slate-50"><th class="py-2 pl-4 pr-2 font-bold">Student</th><th class="py-2 px-2 text-center font-bold">P</th><th class="py-2 px-2 text-center font-bold">A</th><th class="py-2 px-2 text-center font-bold">L</th><th class="py-2 px-2 text-center font-bold">E</th><th class="py-2 pl-2 pr-4 text-right font-bold">Rate</th></tr></thead>
+              <thead><tr class="bg-slate-50 border-b border-slate-100 text-slate-500"><th class="py-2 pl-4 pr-2 font-bold">Student</th><th class="py-2 px-2 text-center font-bold">P</th><th class="py-2 px-2 text-center font-bold">A</th><th class="py-2 px-2 text-center font-bold">L</th><th class="py-2 px-2 text-center font-bold">E</th><th class="py-2 pl-2 pr-4 text-right font-bold">Rate</th></tr></thead>
               <tbody class="divide-y divide-slate-100">${rows}</tbody>
             </table>
           </div>
@@ -1824,7 +1882,6 @@
       let csv = "Class,Date,Group,Student,Status,Remark,HolidayNote\n";
       appData.classes.forEach((cls) => {
         const { boys, girls } = splitAndSortStudents(cls.students);
-        [...boys, ...girls].forEach(() => {});
         Object.entries(appData.attendance).forEach(([key, rec]) => {
           if (!key.startsWith(cls.id + "_")) return;
           const date = key.slice(cls.id.length + 1);
