@@ -48,19 +48,46 @@
 </head>
 <body class="text-slate-800 antialiased">
 
-  <!-- GOOGLE SIGN-IN OVERLAY -->
+  <!-- LOGIN / SIGN UP OVERLAY -->
   <div id="authOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/95 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl text-center">
-      <img src="icon-512.png" alt="Attendance Checker" class="mx-auto mb-4 h-16 w-16 rounded-2xl shadow-md" onerror="this.style.display='none'" />
-      <h1 class="text-2xl font-bold text-slate-900">Attendance Checker</h1>
-      <p class="mt-2 text-sm text-slate-500">Sign in with your authorized Google account to access and sync your classes across devices.</p>
-      <button onclick="signInWithGoogle()" class="mt-6 flex w-full items-center justify-center gap-3 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.98] transition">
-        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
-      <p id="authError" class="mt-3 hidden text-xs text-rose-600 break-words"></p>
+    <div class="w-full max-w-sm rounded-2xl bg-white p-7 shadow-2xl">
+      <div class="text-center">
+        <img src="icon-512.png" alt="Attendance Checker" class="mx-auto mb-3 h-16 w-16 rounded-2xl shadow-md" onerror="this.style.display='none'" />
+        <h1 class="text-2xl font-bold text-slate-900">Attendance Checker</h1>
+        <p id="authSubtitle" class="mt-1 text-xs text-slate-500">Sign in to sync your classes across devices</p>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+        <button id="modeSignInBtn" type="button" onclick="setAuthMode('signin')" class="rounded-lg bg-white py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition">Sign In</button>
+        <button id="modeSignUpBtn" type="button" onclick="setAuthMode('signup')" class="rounded-lg py-1.5 text-xs font-semibold text-slate-500 transition">Create Account</button>
+      </div>
+
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="mt-4 space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
+          <input id="authEmail" type="email" required autocomplete="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+        <div id="confirmPasswordWrap" class="hidden">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Confirm Password</label>
+          <input id="authConfirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter password" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
+        </div>
+
+        <button id="authSubmitBtn" type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.98] transition">
+          Sign In
+        </button>
+      </form>
+
+      <div class="mt-3 flex items-center justify-between text-xs">
+        <button id="forgotPassBtn" type="button" onclick="handleForgotPassword()" class="font-medium text-indigo-600 hover:underline">Forgot password?</button>
+      </div>
+
+      <p id="authError" class="mt-3 hidden rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-600 break-words"></p>
+      <p id="authSuccess" class="mt-3 hidden rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700 break-words"></p>
     </div>
   </div>
 
@@ -77,7 +104,7 @@
 
       <div class="flex items-center gap-2 shrink-0">
         <!-- Cloud Sync Status Pill -->
-        <div id="syncPill" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600">
+        <div id="syncPill" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600" title="Cloud sync status">
           <span id="syncDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
           <span id="syncText">Offline</span>
         </div>
@@ -210,10 +237,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-sm font-bold text-slate-900">Cloud Sync Controls</h3>
-            <p class="text-xs text-slate-500">Real-time sync is active automatically. Use these controls if needed.</p>
+            <p id="lastSyncInfo" class="text-xs text-slate-500">Real-time sync is active automatically.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="uploadToCloud(true)" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition">Upload Local Data to Cloud</button>
+            <button onclick="uploadToCloud(true)" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition">Upload Local Data</button>
             <button onclick="pullFromCloud(true)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Pull Latest from Cloud</button>
           </div>
         </div>
@@ -298,15 +325,16 @@
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
     const db = firebase.firestore();
-    const DOC_REF = db.collection("attendanceApp").doc("mainData");
 
     // =========================================================================
     // STATE MANAGEMENT
     // =========================================================================
     const STORAGE_KEY = "attendance_checker_data_v2";
+    let authMode = "signin"; // 'signin' | 'signup'
     let unsubscribeSnapshot = null;
     let syncTimer = null;
     let isRemoteUpdate = false;
+    let userDocRef = null;
 
     const DEFAULT_DATA = {
       classes: [
@@ -323,7 +351,7 @@
           ]
         }
       ],
-      attendance: {}, // { "classId_YYYY-MM-DD": { status: { studentId: { state: 'P'|'A'|'L'|'E', remark: '' } }, isHoliday: false, holidayNote: '' } }
+      attendance: {},
       updatedAt: 0
     };
 
@@ -332,7 +360,10 @@
     function loadLocalData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.classes)) return parsed;
+        }
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
@@ -340,26 +371,116 @@
     function saveData(pushToCloud = true) {
       appData.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      if (pushToCloud && auth.currentUser && !isRemoteUpdate) {
+      if (pushToCloud && auth.currentUser && userDocRef && !isRemoteUpdate) {
         setSyncStatus("syncing");
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
           uploadToCloud(false);
-        }, 400);
+        }, 350);
       }
     }
 
     // =========================================================================
-    // AUTHENTICATION
+    // EMAIL / PASSWORD AUTHENTICATION
     // =========================================================================
-    function signInWithGoogle() {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      const errorEl = document.getElementById("authError");
-      errorEl.classList.add("hidden");
-      auth.signInWithPopup(provider).catch((err) => {
-        errorEl.textContent = err.message;
-        errorEl.classList.remove("hidden");
-      });
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isSignUp = mode === "signup";
+      document.getElementById("modeSignInBtn").className = isSignUp
+        ? "rounded-lg py-1.5 text-xs font-semibold text-slate-500 transition"
+        : "rounded-lg bg-white py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition";
+      document.getElementById("modeSignUpBtn").className = isSignUp
+        ? "rounded-lg bg-white py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition"
+        : "rounded-lg py-1.5 text-xs font-semibold text-slate-500 transition";
+
+      document.getElementById("confirmPasswordWrap").classList.toggle("hidden", !isSignUp);
+      document.getElementById("forgotPassBtn").classList.toggle("hidden", isSignUp);
+      document.getElementById("authSubmitBtn").textContent = isSignUp ? "Create Account" : "Sign In";
+      document.getElementById("authSubtitle").textContent = isSignUp
+        ? "Create an account with your own password"
+        : "Sign in to sync your classes across devices";
+      clearAuthMessages();
+    }
+
+    function clearAuthMessages() {
+      document.getElementById("authError").classList.add("hidden");
+      document.getElementById("authSuccess").classList.add("hidden");
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById("authError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      document.getElementById("authSuccess").classList.add("hidden");
+    }
+
+    function showAuthSuccess(msg) {
+      const el = document.getElementById("authSuccess");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      document.getElementById("authError").classList.add("hidden");
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      clearAuthMessages();
+
+      const email = document.getElementById("authEmail").value.trim();
+      const password = document.getElementById("authPassword").value;
+      const confirmPass = document.getElementById("authConfirmPassword").value;
+      const btn = document.getElementById("authSubmitBtn");
+
+      if (authMode === "signup" && password !== confirmPass) {
+        showAuthError("Passwords do not match.");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = authMode === "signup" ? "Creating account..." : "Signing in...";
+
+      try {
+        if (authMode === "signup") {
+          await auth.createUserWithEmailAndPassword(email, password);
+        } else {
+          await auth.signInWithEmailAndPassword(email, password);
+        }
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "signup" ? "Create Account" : "Sign In";
+      }
+    }
+
+    async function handleForgotPassword() {
+      const email = document.getElementById("authEmail").value.trim();
+      if (!email) {
+        showAuthError("Enter your email address above first, then tap Forgot password.");
+        return;
+      }
+      try {
+        await auth.sendPasswordResetEmail(email);
+        showAuthSuccess("Password reset link sent to " + email + ". Check your inbox.");
+      } catch (err) {
+        showAuthError(friendlyAuthError(err));
+      }
+    }
+
+    function friendlyAuthError(err) {
+      const code = err.code || "";
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+        return "Incorrect email or password.";
+      }
+      if (code === "auth/email-already-in-use") {
+        return "An account with this email already exists. Switch to Sign In.";
+      }
+      if (code === "auth/weak-password") {
+        return "Password must be at least 6 characters.";
+      }
+      if (code === "auth/operation-not-allowed") {
+        return "Email/Password sign-in is not enabled yet in Firebase Console → Authentication → Sign-in method.";
+      }
+      return err.message || "Authentication failed.";
     }
 
     function signOutUser() {
@@ -367,6 +488,7 @@
         unsubscribeSnapshot();
         unsubscribeSnapshot = null;
       }
+      userDocRef = null;
       auth.signOut();
     }
 
@@ -376,11 +498,17 @@
       const subtitle = document.getElementById("headerSubtitle");
 
       if (user) {
+        userDocRef = db.collection("users").doc(user.uid).collection("data").doc("mainData");
         overlay.classList.add("hidden");
         signOutBtn.classList.remove("hidden");
         subtitle.textContent = user.email || "Signed in";
         startCloudSync();
       } else {
+        userDocRef = null;
+        if (unsubscribeSnapshot) {
+          unsubscribeSnapshot();
+          unsubscribeSnapshot = null;
+        }
         overlay.classList.remove("hidden");
         signOutBtn.classList.add("hidden");
         subtitle.textContent = "Sign in required";
@@ -391,64 +519,82 @@
     // =========================================================================
     // CLOUD SYNC (FIRESTORE)
     // =========================================================================
-    function setSyncStatus(state) {
+    function setSyncStatus(state, note) {
       const dot = document.getElementById("syncDot");
       const text = document.getElementById("syncText");
+      const info = document.getElementById("lastSyncInfo");
       if (state === "synced") {
         dot.className = "h-2 w-2 rounded-full bg-emerald-500";
         text.textContent = "Synced";
+        if (info) info.textContent = note || `Last synced at ${new Date().toLocaleTimeString()}`;
       } else if (state === "syncing") {
         dot.className = "h-2 w-2 rounded-full bg-amber-400 animate-pulse";
         text.textContent = "Syncing...";
       } else {
         dot.className = "h-2 w-2 rounded-full bg-slate-400";
         text.textContent = "Offline";
+        if (info && note) info.textContent = note;
       }
     }
 
     function startCloudSync() {
+      if (!userDocRef) return;
       if (unsubscribeSnapshot) unsubscribeSnapshot();
       setSyncStatus("syncing");
-      unsubscribeSnapshot = DOC_REF.onSnapshot(
+
+      unsubscribeSnapshot = userDocRef.onSnapshot(
         (doc) => {
           if (doc.exists) {
             const remote = doc.data();
-            if (remote && (!appData.updatedAt || (remote.updatedAt || 0) >= appData.updatedAt)) {
-              isRemoteUpdate = true;
-              appData = remote;
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-              refreshAllViews();
-              isRemoteUpdate = false;
+            if (remote && Array.isArray(remote.classes)) {
+              const remoteTime = Number(remote.updatedAt || 0);
+              const localTime = Number(appData.updatedAt || 0);
+              if (remoteTime >= localTime || localTime === 0) {
+                isRemoteUpdate = true;
+                appData = remote;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                refreshAllViews();
+                isRemoteUpdate = false;
+              } else {
+                // Local data is newer; push it to cloud
+                uploadToCloud(false);
+                return;
+              }
             }
+            setSyncStatus("synced");
+          } else {
+            // First time for this account: upload current local data
+            uploadToCloud(false);
           }
-          setSyncStatus("synced");
         },
         (err) => {
           console.error("Firestore sync error:", err);
-          setSyncStatus("offline");
+          setSyncStatus("offline", "Sync blocked: " + (err.code || err.message));
         }
       );
     }
 
     function uploadToCloud(showAlert) {
-      if (!auth.currentUser) return;
+      if (!auth.currentUser || !userDocRef) return;
       setSyncStatus("syncing");
-      DOC_REF.set(appData)
+      appData.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      userDocRef.set(appData)
         .then(() => {
           setSyncStatus("synced");
           if (showAlert) alert("Local data uploaded to cloud successfully.");
         })
         .catch((err) => {
           console.error(err);
-          setSyncStatus("offline");
+          setSyncStatus("offline", "Upload failed: " + (err.code || err.message));
           if (showAlert) alert("Upload failed: " + err.message);
         });
     }
 
     function pullFromCloud(showAlert) {
-      if (!auth.currentUser) return;
+      if (!auth.currentUser || !userDocRef) return;
       setSyncStatus("syncing");
-      DOC_REF.get()
+      userDocRef.get()
         .then((doc) => {
           if (doc.exists) {
             isRemoteUpdate = true;
@@ -460,15 +606,23 @@
             if (showAlert) alert("Pulled latest data from cloud.");
           } else {
             setSyncStatus("synced");
-            if (showAlert) alert("No cloud data found yet.");
+            if (showAlert) alert("No cloud data found yet for this account.");
           }
         })
         .catch((err) => {
           console.error(err);
-          setSyncStatus("offline");
+          setSyncStatus("offline", "Pull failed: " + (err.code || err.message));
           if (showAlert) alert("Pull failed: " + err.message);
         });
     }
+
+    // Re-sync automatically when device regains internet
+    window.addEventListener("online", () => {
+      if (auth.currentUser && userDocRef) startCloudSync();
+    });
+    window.addEventListener("offline", () => {
+      setSyncStatus("offline", "No internet connection. Changes are saved locally.");
+    });
 
     // =========================================================================
     // NAVIGATION & HELPERS
