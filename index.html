@@ -1475,6 +1475,13 @@
             };
             const orderedSheets = [...wb.SheetNames].sort((a, b) => priorityScore(b) - priorityScore(a));
 
+            const getGenderHeader = (val) => {
+              const norm = normalizeHeader(val);
+              if (["MALE", "BOYS", "MALELEARNERS", "MALELIST"].includes(norm)) return "M";
+              if (["FEMALE", "GIRLS", "FEMALELEARNERS", "FEMALELIST"].includes(norm)) return "F";
+              return null;
+            };
+
             let bestResult = { sheetName: orderedSheets[0], nameCol: 1, found: [], rowMap: {} };
 
             for (const sName of orderedSheets) {
@@ -1484,79 +1491,66 @@
               const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
               if (!aoa.length) continue;
 
-              let malePos = null;
-              let femalePos = null;
-
+              // Locate every MALE / FEMALE header in the sheet, not just the first of each.
+              const headersByCol = {};
+              let maxCols = 0;
               for (let r = 0; r < aoa.length; r++) {
-                const row = aoa[r] || [];
-                for (let c = 0; c < Math.min(row.length, 10); c++) {
-                  const norm = normalizeHeader(row[c]);
-                  if (!malePos && (norm === "MALE" || norm === "BOYS" || norm === "MALELEARNERS" || norm === "MALELIST")) {
-                    malePos = { r, c };
-                  }
-                  if (!femalePos && (norm === "FEMALE" || norm === "GIRLS" || norm === "FEMALELEARNERS" || norm === "FEMALELIST")) {
-                    femalePos = { r, c };
-                  }
+                const cells = aoa[r] || [];
+                const limit = Math.min(cells.length, 15);
+                maxCols = Math.max(maxCols, limit);
+                for (let c = 0; c < limit; c++) {
+                  const g = getGenderHeader(cells[c]);
+                  if (g) (headersByCol[c] = headersByCol[c] || []).push({ r, gender: g });
                 }
               }
+              if (!Object.keys(headersByCol).length) continue;
 
-              if (!malePos && !femalePos) continue;
+              // Read the names under each header. Every column is read on its own, so boys and
+              // girls in separate columns are both collected. A FEMALE header in the same column
+              // switches that column's list from boys to girls.
+              const readNames = (shift) => {
+                const out = [];
+                for (let c = 0; c < maxCols; c++) {
+                  if (shift === 1 && headersByCol[c]) continue;
+                  const headers = headersByCol[c - shift] || [];
+                  if (!headers.length) continue;
 
-              const candidateCols = new Set();
-              if (malePos) { candidateCols.add(malePos.c); candidateCols.add(malePos.c + 1); }
-              if (femalePos) { candidateCols.add(femalePos.c); candidateCols.add(femalePos.c + 1); }
+                  let gender = null;
+                  for (let r = 0; r < aoa.length; r++) {
+                    const hdr = headers.find((h) => h.r === r);
+                    if (hdr) { gender = hdr.gender; continue; }
+                    if (!gender) continue;
 
-              const startRow = malePos ? malePos.r : femalePos.r;
-              let bestColForSheet = malePos ? malePos.c : femalePos.c;
-              let bestColFound = [];
-              let bestColMap = {};
+                    const cleaned = cleanExcelText((aoa[r] || [])[c]).replace(/^\d+[\.\)\-]\s*/, "").trim();
+                    if (!cleaned || isNoiseRowText(cleaned)) continue;
+                    if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(cleaned)) continue;
 
-              for (const colIdx of candidateCols) {
-                let gender = malePos ? "M" : "F";
-                const found = [];
-                const rowMap = {};
-
-                for (let r = startRow; r < aoa.length; r++) {
-                  const row = aoa[r] || [];
-                  const rawCell = row[colIdx];
-                  const headerCheck = normalizeHeader(row[malePos ? malePos.c : colIdx]);
-                  const rawNorm = normalizeHeader(rawCell);
-
-                  if (headerCheck === "MALE" || headerCheck === "BOYS" || rawNorm === "MALE" || rawNorm === "BOYS") {
-                    gender = "M";
-                    continue;
+                    out.push({ name: cleaned, gender, rowIdx: r });
                   }
-                  if (headerCheck === "FEMALE" || headerCheck === "GIRLS" || rawNorm === "FEMALE" || rawNorm === "GIRLS") {
-                    gender = "F";
-                    continue;
-                  }
-
-                  const cleaned = cleanExcelText(rawCell).replace(/^\d+[\.\)\-]\s*/, "").trim();
-                  if (!cleaned) continue;
-                  if (isNoiseRowText(cleaned)) continue;
-                  if (/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(cleaned)) continue;
-
-                  found.push({ name: cleaned, gender, rowIdx: r });
-                  rowMap[cleaned.toLowerCase()] = r;
                 }
+                return out;
+              };
 
-                if (found.length > bestColFound.length) {
-                  bestColFound = found;
-                  bestColForSheet = colIdx;
-                  bestColMap = rowMap;
-                }
+              // Names are read from the header's own column first; the column to the right is a
+              // fallback for sheets where the header sits one column left of the names.
+              let sheetFound = readNames(0);
+              if (!sheetFound.length) sheetFound = readNames(1);
+
+              // A name that appears twice counts once (first occurrence wins).
+              const unique = new Map();
+              sheetFound.forEach((item) => {
+                const key = item.name.toLowerCase();
+                if (!unique.has(key)) unique.set(key, item);
+              });
+              const found = [...unique.values()];
+              const rowMap = {};
+              found.forEach((item) => { rowMap[item.name.toLowerCase()] = item.rowIdx; });
+
+              if (found.length > bestResult.found.length) {
+                bestResult = { sheetName: sName, nameCol: 1, found, rowMap };
               }
 
-              if (bestColFound.length > bestResult.found.length) {
-                bestResult = {
-                  sheetName: sName,
-                  nameCol: bestColForSheet,
-                  found: bestColFound,
-                  rowMap: bestColMap
-                };
-              }
-
-              if (bestColFound.length >= 5 && sName.toUpperCase().includes("INPUT")) {
+              if (found.length >= 5 && sName.toUpperCase().includes("INPUT")) {
                 break;
               }
             }
