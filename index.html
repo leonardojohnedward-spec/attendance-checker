@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Attendance" />
 
   <!-- Tailwind CSS -->
@@ -30,103 +30,153 @@
     }
     html, body {
       height: 100%;
-      background-color: #fafafa;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #fdf2f8 100%);
+      background-attachment: fixed;
       -webkit-tap-highlight-color: transparent;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
     .safe-top { padding-top: var(--sat); }
     .safe-bottom { padding-bottom: var(--sab); }
-    .app-pad-bottom { padding-bottom: calc(4.75rem + var(--sab)); }
+    .app-pad-bottom { padding-bottom: calc(5.25rem + var(--sab)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Animated Login Background Elements */
+    @keyframes floatBlob1 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(40px, -30px) scale(1.12); }
+      66% { transform: translate(-25px, 35px) scale(0.92); }
+    }
+    @keyframes floatBlob2 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(-45px, 25px) scale(1.08); }
+      66% { transform: translate(30px, -40px) scale(0.94); }
+    }
+    @keyframes floatBlob3 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50% { transform: translate(25px, 30px) scale(1.15); }
+    }
+    @keyframes riseParticle {
+      0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.55; }
+      85% { opacity: 0.55; }
+      100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+    }
+    @keyframes iconPulse {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .blob-1 { animation: floatBlob1 14s ease-in-out infinite; }
+    .blob-2 { animation: floatBlob2 18s ease-in-out infinite; }
+    .blob-3 { animation: floatBlob3 12s ease-in-out infinite; }
+    .float-icon { animation: iconPulse 4s ease-in-out infinite; }
+
+    .particle {
+      position: absolute;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+      animation: riseParticle linear infinite;
+    }
   </style>
 </head>
-<body class="text-zinc-900 antialiased">
+<body class="text-slate-800 antialiased">
 
   <!-- ===================================================================== -->
   <!-- 1. INITIAL LOADING SCREEN                                             -->
   <!-- ===================================================================== -->
-  <div id="bootView" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#fafafa]">
-    <img src="icon-512.png" alt="" class="h-12 w-12 rounded-2xl shadow-sm" onerror="this.style.display='none'" />
-    <p class="mt-3 text-xs font-medium text-zinc-400">Loading...</p>
+  <div id="bootView" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white">
+    <img src="icon-512.png" alt="" class="h-16 w-16 rounded-2xl shadow-xl float-icon" onerror="this.style.display='none'" />
+    <p class="mt-4 text-sm font-medium tracking-wide text-indigo-100">Loading Attendance Checker...</p>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 2. SEPARATE LOGIN / SIGN UP INTERFACE                                 -->
+  <!-- 2. SEPARATE ANIMATED LOGIN / SIGN UP INTERFACE                        -->
   <!-- ===================================================================== -->
-  <div id="authView" class="hidden min-h-screen flex flex-col items-center justify-center bg-[#fafafa] px-4 py-10 safe-top safe-bottom">
-    <div class="w-full max-w-[360px]">
+  <div id="authView" class="hidden relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-900 via-violet-800 to-fuchsia-900 px-4 py-10 safe-top safe-bottom">
+
+    <!-- Moving Gradient Blobs -->
+    <div class="blob-1 absolute -top-20 -left-20 h-80 w-80 rounded-full bg-cyan-400/30 blur-3xl"></div>
+    <div class="blob-2 absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-pink-500/30 blur-3xl"></div>
+    <div class="blob-3 absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-indigo-400/35 blur-3xl"></div>
+
+    <!-- Rising Particles Container -->
+    <div id="particlesLayer" class="pointer-events-none absolute inset-0 overflow-hidden"></div>
+
+    <!-- Glassmorphic Card -->
+    <div class="relative z-10 w-full max-w-[380px]">
       <div class="flex flex-col items-center text-center">
-        <img src="icon-512.png" alt="Attendance Checker" class="h-14 w-14 rounded-2xl shadow-sm mb-4" onerror="this.style.display='none'" />
-        <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Attendance Checker</h1>
-        <p id="authSubtitle" class="mt-1 text-sm text-zinc-500">Sign in to access your classes</p>
+        <img src="icon-512.png" alt="Attendance Checker" class="float-icon h-16 w-16 rounded-2xl shadow-2xl ring-4 ring-white/20 mb-4" onerror="this.style.display='none'" />
+        <h1 class="text-2xl font-bold tracking-tight text-white drop-shadow-sm">Attendance Checker</h1>
+        <p id="authSubtitle" class="mt-1 text-sm text-indigo-100/90">Sign in to access your classes & cloud sync</p>
       </div>
 
-      <div class="mt-7 rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
-        <div class="grid grid-cols-2 rounded-xl bg-zinc-100 p-1 mb-5">
-          <button id="modeSignInBtn" type="button" onclick="setAuthMode('signin')" class="rounded-lg bg-white py-1.5 text-xs font-semibold text-zinc-900 shadow-sm transition">Sign In</button>
-          <button id="modeSignUpBtn" type="button" onclick="setAuthMode('signup')" class="rounded-lg py-1.5 text-xs font-medium text-zinc-500 transition">Create Account</button>
+      <div class="mt-6 rounded-3xl border border-white/25 bg-white/95 backdrop-blur-xl p-6 shadow-2xl">
+        <div class="grid grid-cols-2 rounded-2xl bg-indigo-50 p-1 mb-5">
+          <button id="modeSignInBtn" type="button" onclick="setAuthMode('signin')" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2 text-xs font-bold text-white shadow-sm transition">Sign In</button>
+          <button id="modeSignUpBtn" type="button" onclick="setAuthMode('signup')" class="rounded-xl py-2 text-xs font-semibold text-indigo-700/70 hover:text-indigo-900 transition">Create Account</button>
         </div>
 
         <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
           <div>
-            <label class="block text-xs font-medium text-zinc-600 mb-1.5">Email</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Email Address</label>
             <input id="authEmail" type="email" required autocomplete="email" placeholder="you@gmail.com"
-              class="w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white focus:outline-none transition" />
+              class="w-full rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 focus:outline-none transition" />
           </div>
           <div>
-            <label class="block text-xs font-medium text-zinc-600 mb-1.5">Password</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Password</label>
             <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"
-              class="w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white focus:outline-none transition" />
+              class="w-full rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 focus:outline-none transition" />
           </div>
           <div id="confirmPasswordWrap" class="hidden">
-            <label class="block text-xs font-medium text-zinc-600 mb-1.5">Confirm Password</label>
+            <label class="block text-xs font-bold text-slate-600 mb-1.5">Confirm Password</label>
             <input id="authConfirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter password"
-              class="w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white focus:outline-none transition" />
+              class="w-full rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 focus:outline-none transition" />
           </div>
 
           <button id="authSubmitBtn" type="submit"
-            class="mt-1 w-full rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.99] transition">
+            class="mt-1 w-full rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 hover:opacity-95 active:scale-[0.98] transition">
             Sign In
           </button>
         </form>
 
         <div class="mt-4 flex items-center justify-center">
-          <button id="forgotPassBtn" type="button" onclick="handleForgotPassword()" class="text-xs font-medium text-zinc-500 hover:text-zinc-800 transition">
+          <button id="forgotPassBtn" type="button" onclick="handleForgotPassword()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 hover:underline transition">
             Forgot password?
           </button>
         </div>
 
-        <p id="authError" class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-600 break-words"></p>
-        <p id="authSuccess" class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 break-words"></p>
+        <p id="authError" class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600 break-words"></p>
+        <p id="authSuccess" class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 break-words"></p>
       </div>
 
-      <p class="mt-6 text-center text-[11px] text-zinc-400">Encrypted cloud sync powered by Firebase</p>
+      <p class="mt-6 text-center text-[11px] font-medium text-indigo-200/80">Real-time multi-device sync powered by Firebase</p>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. MAIN APPLICATION SHELL (MINIMALIST)                                -->
+  <!-- 3. MAIN APPLICATION SHELL (COLORFUL & EASY TO NAVIGATE)               -->
   <!-- ===================================================================== -->
   <div id="appShell" class="hidden min-h-screen app-pad-bottom">
 
-    <!-- Minimal Header -->
-    <header class="sticky top-0 z-30 safe-top border-b border-zinc-200/70 bg-white/85 backdrop-blur-md">
-      <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 gap-3">
+    <!-- Gradient Top Header -->
+    <header class="sticky top-0 z-30 safe-top bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 text-white shadow-md">
+      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="icon-512.png" alt="" class="h-7 w-7 rounded-lg shrink-0" onerror="this.style.display='none'" />
+          <img src="icon-512.png" alt="" class="h-9 w-9 rounded-xl shadow-md ring-2 ring-white/30 shrink-0" onerror="this.style.display='none'" />
           <div class="truncate">
-            <h1 class="text-sm font-semibold tracking-tight text-zinc-900 leading-tight truncate">Attendance</h1>
-            <p id="headerSubtitle" class="text-[11px] text-zinc-400 truncate"></p>
+            <h1 class="text-base font-bold tracking-tight leading-tight truncate">Attendance Checker</h1>
+            <p id="headerSubtitle" class="text-[11px] text-indigo-100 truncate"></p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <div id="syncPill" class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-600">
-            <span id="syncDot" class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+          <div id="syncPill" class="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/25 px-2.5 py-1 text-[11px] font-semibold text-white">
+            <span id="syncDot" class="h-2 w-2 rounded-full bg-slate-300"></span>
             <span id="syncText">Offline</span>
           </div>
-          <button onclick="signOutUser()" class="rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition">
+          <button onclick="signOutUser()" class="rounded-full bg-white/15 hover:bg-white/25 border border-white/25 px-3 py-1 text-[11px] font-semibold text-white active:scale-95 transition">
             Sign out
           </button>
         </div>
@@ -134,192 +184,198 @@
     </header>
 
     <!-- Main Container -->
-    <main class="mx-auto max-w-4xl px-4 py-5 space-y-5">
+    <main class="mx-auto max-w-5xl px-4 py-5 space-y-5">
 
       <!-- OVERVIEW TAB -->
       <section id="tab-overview" class="tab-panel space-y-5">
-        <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-5 text-white shadow-lg shadow-indigo-500/20">
           <div>
-            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Today</p>
-            <h2 id="overviewDateLabel" class="mt-0.5 text-2xl font-semibold tracking-tight text-zinc-900">--</h2>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Today's Snapshot</p>
+            <h2 id="overviewDateLabel" class="mt-0.5 text-2xl font-bold tracking-tight">--</h2>
           </div>
-          <button onclick="switchTab('attendance')" class="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 active:scale-[0.98] transition">
-            Take attendance
+          <button onclick="switchTab('attendance')" class="rounded-2xl bg-white px-5 py-2.5 text-xs font-bold text-indigo-700 shadow-md hover:bg-indigo-50 active:scale-[0.98] transition">
+            Take Attendance →
           </button>
         </div>
 
-        <!-- Minimal Stats Grid -->
+        <!-- Colorful Stat Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
-            <p class="text-xs text-zinc-500">Present</p>
-            <p id="statPresent" class="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900">0</p>
+          <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white shadow-md shadow-emerald-500/20">
+            <p class="text-xs font-semibold text-emerald-100">Present</p>
+            <p id="statPresent" class="mt-1 text-3xl font-extrabold">0</p>
           </div>
-          <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
-            <p class="text-xs text-zinc-500">Absent</p>
-            <p id="statAbsent" class="mt-1.5 text-2xl font-semibold tracking-tight text-rose-600">0</p>
+          <div class="rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 p-4 text-white shadow-md shadow-rose-500/20">
+            <p class="text-xs font-semibold text-rose-100">Absent</p>
+            <p id="statAbsent" class="mt-1 text-3xl font-extrabold">0</p>
           </div>
-          <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
-            <p class="text-xs text-zinc-500">Late</p>
-            <p id="statLate" class="mt-1.5 text-2xl font-semibold tracking-tight text-amber-600">0</p>
+          <div class="rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-4 text-white shadow-md shadow-amber-500/20">
+            <p class="text-xs font-semibold text-amber-50">Late</p>
+            <p id="statLate" class="mt-1 text-3xl font-extrabold">0</p>
           </div>
-          <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
-            <p class="text-xs text-zinc-500">Excused</p>
-            <p id="statExcused" class="mt-1.5 text-2xl font-semibold tracking-tight text-sky-600">0</p>
+          <div class="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 p-4 text-white shadow-md shadow-sky-500/20">
+            <p class="text-xs font-semibold text-sky-100">Excused</p>
+            <p id="statExcused" class="mt-1 text-3xl font-extrabold">0</p>
           </div>
         </div>
 
-        <!-- Class List -->
-        <div class="rounded-2xl border border-zinc-200/80 bg-white overflow-hidden">
-          <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
+        <!-- Classes Overview -->
+        <div class="rounded-3xl border border-indigo-100 bg-white/90 backdrop-blur-sm shadow-sm overflow-hidden">
+          <div class="flex items-center justify-between px-5 py-4 border-b border-indigo-50">
             <div>
-              <h3 class="text-sm font-semibold text-zinc-900">Classes</h3>
-              <p id="overviewClassSummary" class="text-[11px] text-zinc-400">0 classes • 0 students</p>
+              <h3 class="text-base font-bold text-slate-900">Your Classes</h3>
+              <p id="overviewClassSummary" class="text-xs text-slate-500">0 classes • 0 students</p>
             </div>
-            <button onclick="switchTab('classes')" class="text-xs font-medium text-indigo-600 hover:underline">Manage</button>
+            <button onclick="switchTab('classes')" class="rounded-xl bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition">Manage</button>
           </div>
-          <div id="overviewClassList" class="divide-y divide-zinc-100"></div>
+          <div id="overviewClassList" class="divide-y divide-slate-100"></div>
         </div>
       </section>
 
       <!-- ATTENDANCE TAB -->
       <section id="tab-attendance" class="tab-panel hidden space-y-4">
-        <div class="rounded-2xl border border-zinc-200/80 bg-white p-4 space-y-3">
+        <div class="rounded-3xl border border-indigo-100 bg-white/95 p-4 shadow-sm space-y-3">
           <div class="grid gap-3 sm:grid-cols-2">
             <div>
-              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Class</label>
-              <select id="attClassSelect" onchange="renderAttendance()" class="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Class</label>
+              <select id="attClassSelect" onchange="renderAttendance()" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
             </div>
             <div>
-              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Date</label>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Date</label>
               <div class="flex items-center gap-1.5">
-                <button type="button" onclick="shiftAttDate(-1)" class="rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50" title="Previous day">←</button>
-                <input id="attDateInput" type="date" onchange="renderAttendance()" class="flex-1 rounded-xl border border-zinc-200 bg-zinc-50/70 px-2.5 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:bg-white focus:outline-none" />
-                <button type="button" onclick="shiftAttDate(0)" class="rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50">Today</button>
-                <button type="button" onclick="shiftAttDate(1)" class="rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50" title="Next day">→</button>
+                <button type="button" onclick="shiftAttDate(-1)" class="rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100" title="Previous day">←</button>
+                <input id="attDateInput" type="date" onchange="renderAttendance()" class="flex-1 rounded-xl border border-indigo-200 bg-indigo-50/40 px-2.5 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none" />
+                <button type="button" onclick="shiftAttDate(0)" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">Today</button>
+                <button type="button" onclick="shiftAttDate(1)" class="rounded-xl border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs font-bold text-indigo-700 hover:bg-indigo-100" title="Next day">→</button>
               </div>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-100">
-            <div class="flex items-center gap-2">
-              <button onclick="markAllPresent()" class="rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 transition">Mark all present</button>
-              <label class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-600 cursor-pointer">
-                <input id="attHolidayToggle" type="checkbox" onchange="toggleHolidayDay()" class="h-3.5 w-3.5 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500" />
-                <span>No class</span>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="markAllPresent()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95 transition">✓ Mark All Present</button>
+              <label class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 cursor-pointer">
+                <input id="attHolidayToggle" type="checkbox" onchange="toggleHolidayDay()" class="h-3.5 w-3.5 rounded border-amber-300 text-amber-600 focus:ring-amber-500" />
+                <span>Holiday / No Class</span>
               </label>
             </div>
-            <input id="attSearch" type="search" placeholder="Search student..." oninput="renderAttendance()" class="w-full sm:w-48 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-xs focus:border-indigo-500 focus:bg-white focus:outline-none" />
+            <input id="attSearch" type="search" placeholder="Search student..." oninput="renderAttendance()" class="w-full sm:w-52 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs focus:border-indigo-500 focus:bg-white focus:outline-none" />
           </div>
 
           <div id="holidayNoteWrap" class="hidden">
-            <input id="attHolidayNote" type="text" placeholder="Reason (e.g., Holiday, Class Suspension)" onchange="updateHolidayNote()" class="w-full rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs text-amber-900 placeholder:text-amber-700/60 focus:border-amber-400 focus:outline-none" />
+            <input id="attHolidayNote" type="text" placeholder="Reason (e.g., Holiday, Typhoon / Class Suspension)" onchange="updateHolidayNote()" class="w-full rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-medium text-amber-900 placeholder:text-amber-700/60 focus:border-amber-500 focus:outline-none" />
           </div>
         </div>
 
-        <div id="attHolidayBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 font-medium"></div>
-        <div id="attList" class="rounded-2xl border border-zinc-200/80 bg-white divide-y divide-zinc-100 overflow-hidden"></div>
+        <div id="attHolidayBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-sm font-bold text-amber-900"></div>
+
+        <!-- Quick Jump Pills for Boys & Girls -->
+        <div id="attJumpBar" class="hidden flex items-center gap-2">
+          <a href="#att-boys-section" class="flex-1 text-center rounded-xl bg-sky-100 border border-sky-200 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-200 transition">👦 Boys (<span id="attBoysCount">0</span>)</a>
+          <a href="#att-girls-section" class="flex-1 text-center rounded-xl bg-pink-100 border border-pink-200 py-1.5 text-xs font-bold text-pink-800 hover:bg-pink-200 transition">👧 Girls (<span id="attGirlsCount">0</span>)</a>
+        </div>
+
+        <!-- Separate Boys & Girls Attendance Lists -->
+        <div id="attList" class="space-y-4"></div>
       </section>
 
       <!-- CLASSES TAB -->
       <section id="tab-classes" class="tab-panel hidden space-y-4">
-        <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
-          <h3 class="text-sm font-semibold text-zinc-900">New class</h3>
+        <div class="rounded-3xl border border-indigo-100 bg-white/95 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900">Add New Class</h3>
           <div class="mt-3 flex flex-wrap gap-2">
-            <input id="newClassName" type="text" placeholder="Section name (e.g., Grade 6 - Rizal)" class="flex-1 min-w-[180px] rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
-            <input id="newClassSubject" type="text" placeholder="Subject / Advisory" class="flex-1 min-w-[150px] rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
-            <button onclick="addClass()" class="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 transition">Add</button>
+            <input id="newClassName" type="text" placeholder="Section name (e.g., Grade 6 - Rizal)" class="flex-1 min-w-[180px] rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+            <input id="newClassSubject" type="text" placeholder="Subject / Advisory" class="flex-1 min-w-[150px] rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+            <button onclick="addClass()" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:opacity-95 transition">Add Class</button>
           </div>
         </div>
-        <div id="classesList" class="rounded-2xl border border-zinc-200/80 bg-white divide-y divide-zinc-100 overflow-hidden"></div>
+        <div id="classesList" class="grid gap-3 sm:grid-cols-2"></div>
       </section>
 
       <!-- STUDENTS TAB -->
       <section id="tab-students" class="tab-panel hidden space-y-4">
-        <div class="rounded-2xl border border-zinc-200/80 bg-white p-4 space-y-3">
+        <div class="rounded-3xl border border-indigo-100 bg-white/95 p-5 shadow-sm space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-sm font-semibold text-zinc-900">Students</h3>
-            <select id="stuClassSelect" onchange="renderStudents()" class="rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-xs font-medium focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
+            <h3 class="text-base font-bold text-slate-900">Manage Students</h3>
+            <select id="stuClassSelect" onchange="renderStudents()" class="rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-900 focus:border-indigo-500 focus:outline-none"></select>
           </div>
           <div class="flex flex-wrap gap-2">
-            <input id="newStudentName" type="text" placeholder="Last Name, First Name" onkeydown="if(event.key==='Enter') addStudent()" class="flex-1 min-w-[180px] rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
-            <button onclick="addStudent()" class="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 transition">Add</button>
+            <input id="newStudentName" type="text" placeholder="Last Name, First Name" onkeydown="if(event.key==='Enter') addStudent()" class="flex-1 min-w-[180px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+            <select id="newStudentGender" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
+              <option value="M">👦 Boy</option>
+              <option value="F">👧 Girl</option>
+            </select>
+            <button onclick="addStudent()" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:opacity-95 transition">Add</button>
           </div>
           <details class="pt-1">
-            <summary class="cursor-pointer text-xs font-medium text-indigo-600 hover:underline">Bulk paste class list</summary>
-            <div class="mt-2 space-y-2">
-              <textarea id="bulkStudentsInput" rows="4" placeholder="One student name per line..." class="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 text-xs focus:border-indigo-500 focus:bg-white focus:outline-none"></textarea>
-              <button onclick="bulkAddStudents()" class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Import names</button>
+            <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:underline">+ Bulk paste class list (auto-sorted A–Z)</summary>
+            <div class="mt-2 space-y-2 rounded-2xl bg-indigo-50/50 p-3 border border-indigo-100">
+              <textarea id="bulkStudentsInput" rows="4" placeholder="Paste one student name per line (e.g., from Excel)..." class="w-full rounded-xl border border-indigo-200 bg-white p-3 text-xs focus:border-indigo-500 focus:outline-none"></textarea>
+              <div class="flex flex-wrap items-center gap-2">
+                <select id="bulkStudentGender" class="rounded-xl border border-indigo-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700">
+                  <option value="M">Import as Boys</option>
+                  <option value="F">Import as Girls</option>
+                </select>
+                <button onclick="bulkAddStudents()" class="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white hover:bg-indigo-700">Import Names</button>
+              </div>
             </div>
           </details>
         </div>
-        <div id="studentsList" class="rounded-2xl border border-zinc-200/80 bg-white divide-y divide-zinc-100 overflow-hidden"></div>
+
+        <!-- Separate Boys & Girls Student Lists -->
+        <div id="studentsList" class="grid gap-4 md:grid-cols-2"></div>
       </section>
 
       <!-- REPORTS TAB -->
       <section id="tab-reports" class="tab-panel hidden space-y-4">
-        <div class="rounded-2xl border border-zinc-200/80 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="rounded-3xl border border-indigo-100 bg-white/95 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-semibold text-zinc-900">Sync & Backup</h3>
-            <p id="lastSyncInfo" class="text-[11px] text-zinc-400">Real-time sync is active.</p>
+            <h3 class="text-base font-bold text-slate-900">Sync & Backup</h3>
+            <p id="lastSyncInfo" class="text-xs text-slate-500">Real-time sync is active.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="uploadToCloud(true)" class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Push to cloud</button>
-            <button onclick="pullFromCloud(true)" class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Pull latest</button>
-            <button onclick="exportCSV()" class="rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">Export CSV</button>
-            <button onclick="downloadBackup()" class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">JSON Backup</button>
-            <label class="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+            <button onclick="uploadToCloud(true)" class="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">Push to Cloud</button>
+            <button onclick="pullFromCloud(true)" class="rounded-xl bg-sky-50 border border-sky-200 px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100">Pull Latest</button>
+            <button onclick="exportCSV()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95">Export CSV</button>
+            <button onclick="downloadBackup()" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">JSON Backup</button>
+            <label class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
               Restore
               <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden" />
             </label>
           </div>
         </div>
 
-        <div class="rounded-2xl border border-zinc-200/80 bg-white overflow-hidden">
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-zinc-100">
-            <h3 class="text-sm font-semibold text-zinc-900">Cumulative Report</h3>
-            <select id="repClassSelect" onchange="renderReports()" class="rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-xs font-medium focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
+        <div class="rounded-3xl border border-indigo-100 bg-white/95 shadow-sm overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-indigo-50">
+            <h3 class="text-base font-bold text-slate-900">Cumulative Report</h3>
+            <select id="repClassSelect" onchange="renderReports()" class="rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-900 focus:border-indigo-500 focus:outline-none"></select>
           </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left text-xs">
-              <thead>
-                <tr class="border-b border-zinc-100 text-zinc-400">
-                  <th class="py-2.5 pl-4 pr-3 font-medium">Student</th>
-                  <th class="py-2.5 px-2 text-center font-medium">P</th>
-                  <th class="py-2.5 px-2 text-center font-medium">A</th>
-                  <th class="py-2.5 px-2 text-center font-medium">L</th>
-                  <th class="py-2.5 px-2 text-center font-medium">E</th>
-                  <th class="py-2.5 pl-2 pr-4 text-right font-medium">Rate</th>
-                </tr>
-              </thead>
-              <tbody id="reportsTableBody" class="divide-y divide-zinc-100"></tbody>
-            </table>
-          </div>
+          <div id="reportsContainer" class="p-4 space-y-5"></div>
         </div>
       </section>
 
     </main>
 
-    <!-- Minimal Bottom Navigation -->
-    <nav class="safe-bottom fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-200/80 bg-white/90 backdrop-blur-md">
-      <div class="mx-auto grid max-w-4xl grid-cols-5">
-        <button data-tab="overview" onclick="switchTab('overview')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-zinc-900">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+    <!-- Floating Bottom Navigation Bar -->
+    <nav class="safe-bottom fixed bottom-2 left-3 right-3 z-30 mx-auto max-w-3xl rounded-2xl border border-white/60 bg-white/90 backdrop-blur-xl shadow-xl shadow-indigo-900/10">
+      <div class="grid grid-cols-5 p-1">
+        <button data-tab="overview" onclick="switchTab('overview')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-bold bg-indigo-600 text-white shadow-sm transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
           <span>Overview</span>
         </button>
-        <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-zinc-400">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span>Attendance</span>
         </button>
-        <button data-tab="classes" onclick="switchTab('classes')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-zinc-400">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+        <button data-tab="classes" onclick="switchTab('classes')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
           <span>Classes</span>
         </button>
-        <button data-tab="students" onclick="switchTab('students')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-zinc-400">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+        <button data-tab="students" onclick="switchTab('students')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
           <span>Students</span>
         </button>
-        <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-zinc-400">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
           <span>Reports</span>
         </button>
       </div>
@@ -327,9 +383,28 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200"></div>
+  <div id="toast" class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-indigo-950 px-4 py-2 text-xs font-bold text-white opacity-0 shadow-xl transition-opacity duration-200"></div>
 
   <script>
+    // =========================================================================
+    // LOGIN SCREEN RISING PARTICLES
+    // =========================================================================
+    (function createParticles() {
+      const layer = document.getElementById("particlesLayer");
+      if (!layer) return;
+      for (let i = 0; i < 18; i++) {
+        const dot = document.createElement("div");
+        const size = 6 + Math.random() * 14;
+        dot.className = "particle";
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${Math.random() * 100}%`;
+        dot.style.animationDuration = `${10 + Math.random() * 14}s`;
+        dot.style.animationDelay = `${Math.random() * 10}s`;
+        layer.appendChild(dot);
+      }
+    })();
+
     // =========================================================================
     // FIREBASE CONFIGURATION
     // =========================================================================
@@ -364,11 +439,11 @@
           name: "Grade 6 - Rizal",
           subject: "Advisory",
           students: [
-            { id: "stu_1", name: "Dela Cruz, Juan" },
-            { id: "stu_2", name: "Santos, Maria" },
-            { id: "stu_3", name: "Reyes, Jose" },
-            { id: "stu_4", name: "Garcia, Ana" },
-            { id: "stu_5", name: "Mendoza, Carlos" }
+            { id: "stu_1", name: "Dela Cruz, Juan", gender: "M" },
+            { id: "stu_2", name: "Mendoza, Carlos", gender: "M" },
+            { id: "stu_3", name: "Reyes, Jose", gender: "M" },
+            { id: "stu_4", name: "Garcia, Ana", gender: "F" },
+            { id: "stu_5", name: "Santos, Maria", gender: "F" }
           ]
         }
       ],
@@ -378,13 +453,40 @@
 
     let appData = loadLocalData();
 
+    function normalizeData(data) {
+      if (!data || !Array.isArray(data.classes)) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      data.classes.forEach((c) => {
+        if (!Array.isArray(c.students)) c.students = [];
+        c.students.forEach((s) => {
+          if (!s.gender) s.gender = "M";
+        });
+        sortStudents(c);
+      });
+      if (!data.attendance) data.attendance = {};
+      return data;
+    }
+
+    function sortStudents(cls) {
+      cls.students.sort((a, b) => {
+        const ga = (a.gender || "M") === "F" ? 1 : 0;
+        const gb = (b.gender || "M") === "F" ? 1 : 0;
+        if (ga !== gb) return ga - gb;
+        return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+      });
+    }
+
+    function splitAndSortStudents(students) {
+      const boys = students.filter((s) => (s.gender || "M") !== "F")
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+      const girls = students.filter((s) => s.gender === "F")
+        .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+      return { boys, girls };
+    }
+
     function loadLocalData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("attendance_checker_data_v2");
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.classes)) return parsed;
-        }
+        if (raw) return normalizeData(JSON.parse(raw));
       } catch (e) {}
       return JSON.parse(JSON.stringify(DEFAULT_DATA));
     }
@@ -408,23 +510,23 @@
     }
 
     // =========================================================================
-    // SEPARATE AUTH INTERFACE
+    // AUTHENTICATION
     // =========================================================================
     function setAuthMode(mode) {
       authMode = mode;
       const isSignUp = mode === "signup";
       document.getElementById("modeSignInBtn").className = isSignUp
-        ? "rounded-lg py-1.5 text-xs font-medium text-zinc-500 transition"
-        : "rounded-lg bg-white py-1.5 text-xs font-semibold text-zinc-900 shadow-sm transition";
+        ? "rounded-xl py-2 text-xs font-semibold text-indigo-700/70 hover:text-indigo-900 transition"
+        : "rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2 text-xs font-bold text-white shadow-sm transition";
       document.getElementById("modeSignUpBtn").className = isSignUp
-        ? "rounded-lg bg-white py-1.5 text-xs font-semibold text-zinc-900 shadow-sm transition"
-        : "rounded-lg py-1.5 text-xs font-medium text-zinc-500 transition";
+        ? "rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2 text-xs font-bold text-white shadow-sm transition"
+        : "rounded-xl py-2 text-xs font-semibold text-indigo-700/70 hover:text-indigo-900 transition";
       document.getElementById("confirmPasswordWrap").classList.toggle("hidden", !isSignUp);
       document.getElementById("forgotPassBtn").classList.toggle("hidden", isSignUp);
       document.getElementById("authSubmitBtn").textContent = isSignUp ? "Create Account" : "Sign In";
       document.getElementById("authSubtitle").textContent = isSignUp
         ? "Create an account with your own password"
-        : "Sign in to access your classes";
+        : "Sign in to access your classes & cloud sync";
       clearAuthMessages();
     }
 
@@ -535,14 +637,14 @@
       const text = document.getElementById("syncText");
       const info = document.getElementById("lastSyncInfo");
       if (state === "synced") {
-        dot.className = "h-1.5 w-1.5 rounded-full bg-emerald-500";
+        dot.className = "h-2 w-2 rounded-full bg-emerald-400";
         text.textContent = "Synced";
-        if (info) info.textContent = note || `Synced at ${new Date().toLocaleTimeString()}`;
+        if (info) info.textContent = note || `Last synced at ${new Date().toLocaleTimeString()}`;
       } else if (state === "syncing") {
-        dot.className = "h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse";
+        dot.className = "h-2 w-2 rounded-full bg-amber-300 animate-pulse";
         text.textContent = "Syncing";
       } else {
-        dot.className = "h-1.5 w-1.5 rounded-full bg-zinc-400";
+        dot.className = "h-2 w-2 rounded-full bg-slate-300";
         text.textContent = "Offline";
         if (info && note) info.textContent = note;
       }
@@ -561,7 +663,7 @@
               const lTime = Number(appData.updatedAt || 0);
               if (rTime >= lTime || lTime === 0) {
                 isRemoteUpdate = true;
-                appData = remote;
+                appData = normalizeData(remote);
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                 refreshAllViews();
                 isRemoteUpdate = false;
@@ -599,7 +701,7 @@
         .then((doc) => {
           if (doc.exists) {
             isRemoteUpdate = true;
-            appData = doc.data();
+            appData = normalizeData(doc.data());
             localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
             refreshAllViews();
             isRemoteUpdate = false;
@@ -641,10 +743,12 @@
       document.getElementById(`tab-${tabName}`).classList.remove("hidden");
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         const active = btn.dataset.tab === tabName;
-        btn.classList.toggle("text-zinc-900", active);
-        btn.classList.toggle("font-semibold", active);
-        btn.classList.toggle("text-zinc-400", !active);
-        btn.classList.toggle("font-medium", !active);
+        btn.classList.toggle("bg-indigo-600", active);
+        btn.classList.toggle("text-white", active);
+        btn.classList.toggle("shadow-sm", active);
+        btn.classList.toggle("font-bold", active);
+        btn.classList.toggle("text-slate-500", !active);
+        btn.classList.toggle("font-semibold", !active);
       });
       refreshAllViews();
     }
@@ -684,7 +788,7 @@
 
     function renderOverview() {
       const today = getTodayISO();
-      document.getElementById("overviewDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
+      document.getElementById("overviewDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
 
       let p = 0, a = 0, l = 0, e = 0, totalStudents = 0;
       appData.classes.forEach((c) => {
@@ -707,15 +811,55 @@
       document.getElementById("overviewClassSummary").textContent = `${appData.classes.length} class${appData.classes.length === 1 ? "" : "es"} • ${totalStudents} students`;
 
       document.getElementById("overviewClassList").innerHTML = appData.classes.length
-        ? appData.classes.map((c) => `
-            <div class="flex items-center justify-between px-4 py-3 hover:bg-zinc-50 transition">
+        ? appData.classes.map((c) => {
+            const { boys, girls } = splitAndSortStudents(c.students);
+            return `
+            <div class="flex items-center justify-between px-5 py-3.5 hover:bg-indigo-50/40 transition">
               <div>
-                <p class="text-sm font-medium text-zinc-900">${escapeHtml(c.name)}</p>
-                <p class="text-[11px] text-zinc-400">${escapeHtml(c.subject || "General")} • ${c.students.length} students</p>
+                <p class="text-sm font-bold text-slate-900">${escapeHtml(c.name)}</p>
+                <p class="text-xs text-slate-500">
+                  <span class="font-semibold text-sky-600">${boys.length} Boys</span> •
+                  <span class="font-semibold text-pink-600">${girls.length} Girls</span>
+                </p>
               </div>
-              <button onclick="document.getElementById('attClassSelect').value='${c.id}'; switchTab('attendance')" class="text-xs font-medium text-indigo-600 hover:underline">Open →</button>
-            </div>`).join("")
-        : `<p class="px-4 py-6 text-center text-xs text-zinc-400">No classes yet.</p>`;
+              <button onclick="document.getElementById('attClassSelect').value='${c.id}'; switchTab('attendance')" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-indigo-700 transition">Open →</button>
+            </div>`;
+          }).join("")
+        : `<p class="px-5 py-8 text-center text-xs text-slate-400">No classes yet. Tap Manage to add your first class.</p>`;
+    }
+
+    function renderAttendanceGroupCard(id, title, emoji, list, headerBg, borderCls, classId, date, rec) {
+      if (!list.length) return "";
+      const rows = list.map((s, i) => {
+        const entry = rec.status[s.id] || { state: "", remark: "" };
+        const btn = (code, activeCls) => `
+          <button onclick="setAttendance('${classId}','${date}','${s.id}','${code}')" class="h-9 w-9 rounded-xl text-xs font-bold transition active:scale-90 ${entry.state === code ? activeCls : "bg-slate-100 text-slate-500 hover:bg-slate-200"}">${code}</button>`;
+        return `
+          <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 hover:bg-slate-50/60 transition">
+            <div class="min-w-0 flex-1 flex items-start gap-2.5">
+              <span class="mt-0.5 text-[11px] font-bold text-slate-400 w-5 shrink-0">${i + 1}.</span>
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(s.name)}</p>
+                <input type="text" value="${escapeHtml(entry.remark)}" placeholder="Add remark..." onchange="setRemark('${classId}','${date}','${s.id}',this.value)" class="mt-0.5 w-full sm:w-60 bg-transparent text-[11px] text-slate-500 placeholder:text-slate-300 focus:outline-none focus:text-slate-800" />
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0 pl-7 sm:pl-0">
+              ${btn("P", "bg-emerald-500 text-white shadow-sm shadow-emerald-500/30")}
+              ${btn("A", "bg-rose-500 text-white shadow-sm shadow-rose-500/30")}
+              ${btn("L", "bg-amber-400 text-white shadow-sm shadow-amber-400/30")}
+              ${btn("E", "bg-sky-500 text-white shadow-sm shadow-sky-500/30")}
+            </div>
+          </div>`;
+      }).join("");
+
+      return `
+        <div id="${id}" class="rounded-3xl border ${borderCls} bg-white shadow-sm overflow-hidden scroll-mt-20">
+          <div class="${headerBg} px-4 py-2.5 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white flex items-center gap-1.5">${emoji} ${title}</h3>
+            <span class="rounded-full bg-white/25 px-2.5 py-0.5 text-[11px] font-bold text-white">${list.length}</span>
+          </div>
+          <div class="divide-y divide-slate-100">${rows}</div>
+        </div>`;
     }
 
     function renderAttendance() {
@@ -728,12 +872,14 @@
       const cls = appData.classes.find((c) => c.id === classId);
       const listEl = document.getElementById("attList");
       const bannerEl = document.getElementById("attHolidayBanner");
+      const jumpBar = document.getElementById("attJumpBar");
       const noteWrap = document.getElementById("holidayNoteWrap");
       const holToggle = document.getElementById("attHolidayToggle");
       const holNote = document.getElementById("attHolidayNote");
 
       if (!cls) {
-        listEl.innerHTML = `<p class="px-4 py-8 text-center text-xs text-zinc-400">Add a class first.</p>`;
+        jumpBar.classList.add("hidden");
+        listEl.innerHTML = `<div class="rounded-3xl bg-white p-8 text-center text-xs text-slate-400">Add a class first.</div>`;
         return;
       }
 
@@ -743,37 +889,29 @@
       noteWrap.classList.toggle("hidden", !rec.isHoliday);
 
       if (rec.isHoliday) {
-        bannerEl.textContent = `No class${rec.holidayNote ? " — " + rec.holidayNote : ""}`;
+        jumpBar.classList.add("hidden");
+        bannerEl.textContent = `Holiday / No Class${rec.holidayNote ? " — " + rec.holidayNote : ""}`;
         bannerEl.classList.remove("hidden");
         listEl.innerHTML = "";
         return;
       }
       bannerEl.classList.add("hidden");
 
-      const students = cls.students.filter((s) => s.name.toLowerCase().includes(q));
-      if (!students.length) {
-        listEl.innerHTML = `<p class="px-4 py-8 text-center text-xs text-zinc-400">No students found.</p>`;
+      const filtered = cls.students.filter((s) => s.name.toLowerCase().includes(q));
+      const { boys, girls } = splitAndSortStudents(filtered);
+
+      document.getElementById("attBoysCount").textContent = boys.length;
+      document.getElementById("attGirlsCount").textContent = girls.length;
+      jumpBar.classList.toggle("hidden", !filtered.length);
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="rounded-3xl bg-white p-8 text-center text-xs text-slate-400">No students found.</div>`;
         return;
       }
 
-      listEl.innerHTML = students.map((s) => {
-        const entry = rec.status[s.id] || { state: "", remark: "" };
-        const btn = (code, activeCls) => `
-          <button onclick="setAttendance('${classId}','${date}','${s.id}','${code}')" class="h-8 w-8 rounded-lg text-xs font-semibold transition ${entry.state === code ? activeCls : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200"}">${code}</button>`;
-        return `
-          <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div class="min-w-0 flex-1">
-              <p class="text-sm font-medium text-zinc-900 truncate">${escapeHtml(s.name)}</p>
-              <input type="text" value="${escapeHtml(entry.remark)}" placeholder="Add remark..." onchange="setRemark('${classId}','${date}','${s.id}',this.value)" class="mt-0.5 w-full sm:w-60 bg-transparent text-[11px] text-zinc-500 placeholder:text-zinc-300 focus:outline-none focus:text-zinc-800" />
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${btn("P", "bg-emerald-600 text-white")}
-              ${btn("A", "bg-rose-600 text-white")}
-              ${btn("L", "bg-amber-500 text-white")}
-              ${btn("E", "bg-sky-600 text-white")}
-            </div>
-          </div>`;
-      }).join("");
+      listEl.innerHTML =
+        renderAttendanceGroupCard("att-boys-section", "Boys (A–Z)", "👦", boys, "bg-gradient-to-r from-sky-500 to-blue-600", "border-sky-100", classId, date, rec) +
+        renderAttendanceGroupCard("att-girls-section", "Girls (A–Z)", "👧", girls, "bg-gradient-to-r from-pink-500 to-rose-500", "border-pink-100", classId, date, rec);
     }
 
     function setAttendance(classId, date, studentId, state) {
@@ -832,15 +970,22 @@
 
     function renderClasses() {
       document.getElementById("classesList").innerHTML = appData.classes.length
-        ? appData.classes.map((c) => `
-            <div class="px-4 py-3.5 flex items-center justify-between gap-2">
+        ? appData.classes.map((c) => {
+            const { boys, girls } = splitAndSortStudents(c.students);
+            return `
+            <div class="rounded-3xl border border-indigo-100 bg-white p-5 shadow-sm flex items-center justify-between gap-3">
               <div>
-                <p class="text-sm font-medium text-zinc-900">${escapeHtml(c.name)}</p>
-                <p class="text-[11px] text-zinc-400">${escapeHtml(c.subject || "General")} • ${c.students.length} students</p>
+                <p class="text-base font-bold text-slate-900">${escapeHtml(c.name)}</p>
+                <p class="text-xs text-slate-500">${escapeHtml(c.subject || "General")}</p>
+                <div class="mt-2 flex items-center gap-2 text-[11px] font-bold">
+                  <span class="rounded-full bg-sky-100 px-2.5 py-0.5 text-sky-700">${boys.length} Boys</span>
+                  <span class="rounded-full bg-pink-100 px-2.5 py-0.5 text-pink-700">${girls.length} Girls</span>
+                </div>
               </div>
-              <button onclick="deleteClass('${c.id}')" class="text-xs font-medium text-zinc-400 hover:text-rose-600 transition">Delete</button>
-            </div>`).join("")
-        : `<p class="px-4 py-8 text-center text-xs text-zinc-400">No classes yet.</p>`;
+              <button onclick="deleteClass('${c.id}')" class="rounded-xl bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-600 hover:bg-rose-100 transition">Delete</button>
+            </div>`;
+          }).join("")
+        : `<div class="sm:col-span-2 rounded-3xl bg-white p-8 text-center text-xs text-slate-400">No classes yet.</div>`;
     }
 
     function addClass() {
@@ -864,30 +1009,69 @@
       showToast("Class deleted");
     }
 
+    function renderStudentRosterCard(title, emoji, list, headerBg, borderCls, classId) {
+      const body = list.length
+        ? list.map((s, i) => `
+          <div class="px-4 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="text-[11px] font-bold text-slate-400 w-5 shrink-0">${i + 1}.</span>
+              <span class="text-sm font-medium text-slate-800 truncate">${escapeHtml(s.name)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="toggleStudentGender('${classId}','${s.id}')" class="rounded-lg bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600 hover:bg-indigo-100 hover:text-indigo-700 transition" title="Move to other group">
+                ${s.gender === "F" ? "→ Boy" : "→ Girl"}
+              </button>
+              <button onclick="deleteStudent('${classId}','${s.id}')" class="text-xs font-bold text-rose-400 hover:text-rose-600 transition">Remove</button>
+            </div>
+          </div>`).join("")
+        : `<p class="px-4 py-6 text-center text-xs text-slate-400">No students listed.</p>`;
+
+      return `
+        <div class="rounded-3xl border ${borderCls} bg-white shadow-sm overflow-hidden">
+          <div class="${headerBg} px-4 py-3 flex items-center justify-between">
+            <h4 class="text-sm font-bold text-white">${emoji} ${title}</h4>
+            <span class="rounded-full bg-white/25 px-2.5 py-0.5 text-[11px] font-bold text-white">${list.length}</span>
+          </div>
+          <div class="divide-y divide-slate-100">${body}</div>
+        </div>`;
+    }
+
     function renderStudents() {
       const classId = document.getElementById("stuClassSelect").value;
       const cls = appData.classes.find((c) => c.id === classId);
       const list = document.getElementById("studentsList");
-      if (!cls || !cls.students.length) {
-        list.innerHTML = `<p class="px-4 py-8 text-center text-xs text-zinc-400">No students in this class.</p>`;
+      if (!cls) {
+        list.innerHTML = `<div class="md:col-span-2 rounded-3xl bg-white p-8 text-center text-xs text-slate-400">Add a class first.</div>`;
         return;
       }
-      list.innerHTML = cls.students.map((s) => `
-        <div class="px-4 py-2.5 flex items-center justify-between gap-2">
-          <span class="text-sm text-zinc-800">${escapeHtml(s.name)}</span>
-          <button onclick="deleteStudent('${classId}','${s.id}')" class="text-xs font-medium text-zinc-400 hover:text-rose-600 transition">Remove</button>
-        </div>`).join("");
+      const { boys, girls } = splitAndSortStudents(cls.students);
+      list.innerHTML =
+        renderStudentRosterCard("Boys (A–Z)", "👦", boys, "bg-gradient-to-r from-sky-500 to-blue-600", "border-sky-100", classId) +
+        renderStudentRosterCard("Girls (A–Z)", "👧", girls, "bg-gradient-to-r from-pink-500 to-rose-500", "border-pink-100", classId);
     }
 
     function addStudent() {
       const classId = document.getElementById("stuClassSelect").value;
       const cls = appData.classes.find((c) => c.id === classId);
       const nameEl = document.getElementById("newStudentName");
+      const gender = document.getElementById("newStudentGender").value || "M";
       const name = nameEl.value.trim();
       if (!cls || !name) return;
-      cls.students.push({ id: "stu_" + Date.now(), name });
-      cls.students.sort((a, b) => a.name.localeCompare(b.name));
+      cls.students.push({ id: "stu_" + Date.now(), name, gender });
+      sortStudents(cls);
       nameEl.value = "";
+      saveData();
+      refreshAllViews();
+      showToast(`Added to ${gender === "F" ? "Girls" : "Boys"}`);
+    }
+
+    function toggleStudentGender(classId, studentId) {
+      const cls = appData.classes.find((c) => c.id === classId);
+      if (!cls) return;
+      const stu = cls.students.find((s) => s.id === studentId);
+      if (!stu) return;
+      stu.gender = stu.gender === "F" ? "M" : "F";
+      sortStudents(cls);
       saveData();
       refreshAllViews();
     }
@@ -896,15 +1080,16 @@
       const classId = document.getElementById("stuClassSelect").value;
       const cls = appData.classes.find((c) => c.id === classId);
       const box = document.getElementById("bulkStudentsInput");
+      const gender = document.getElementById("bulkStudentGender").value || "M";
       if (!cls) return;
       const lines = box.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (!lines.length) return;
-      lines.forEach((name, idx) => cls.students.push({ id: "stu_" + Date.now() + "_" + idx, name }));
-      cls.students.sort((a, b) => a.name.localeCompare(b.name));
+      lines.forEach((name, idx) => cls.students.push({ id: "stu_" + Date.now() + "_" + idx, name, gender }));
+      sortStudents(cls);
       box.value = "";
       saveData();
       refreshAllViews();
-      showToast(`Added ${lines.length} student${lines.length === 1 ? "" : "s"}`);
+      showToast(`Added ${lines.length} ${gender === "F" ? "Girls" : "Boys"}`);
     }
 
     function deleteStudent(classId, studentId) {
@@ -915,16 +1100,9 @@
       refreshAllViews();
     }
 
-    function renderReports() {
-      const classId = document.getElementById("repClassSelect").value;
-      const cls = appData.classes.find((c) => c.id === classId);
-      const tbody = document.getElementById("reportsTableBody");
-      if (!cls || !cls.students.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-zinc-400">No data yet.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = cls.students.map((s) => {
+    function buildReportTable(title, emoji, list, headerBg, classId) {
+      if (!list.length) return "";
+      const rows = list.map((s, i) => {
         let P = 0, A = 0, L = 0, E = 0;
         Object.entries(appData.attendance).forEach(([key, rec]) => {
           if (key.startsWith(classId + "_") && !rec.isHoliday && rec.status[s.id]) {
@@ -938,32 +1116,72 @@
         const total = P + A + L + E;
         const rate = total ? Math.round(((P + L) / total) * 100) + "%" : "—";
         return `
-          <tr>
-            <td class="py-2.5 pl-4 pr-3 font-medium text-zinc-800">${escapeHtml(s.name)}</td>
-            <td class="py-2.5 px-2 text-center text-zinc-600">${P}</td>
-            <td class="py-2.5 px-2 text-center text-zinc-600">${A}</td>
-            <td class="py-2.5 px-2 text-center text-zinc-600">${L}</td>
-            <td class="py-2.5 px-2 text-center text-zinc-600">${E}</td>
-            <td class="py-2.5 pl-2 pr-4 text-right font-semibold text-zinc-900">${rate}</td>
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 pl-4 pr-2 font-medium text-slate-800">${i + 1}. ${escapeHtml(s.name)}</td>
+            <td class="py-2.5 px-2 text-center font-semibold text-emerald-600">${P}</td>
+            <td class="py-2.5 px-2 text-center font-semibold text-rose-600">${A}</td>
+            <td class="py-2.5 px-2 text-center font-semibold text-amber-600">${L}</td>
+            <td class="py-2.5 px-2 text-center font-semibold text-sky-600">${E}</td>
+            <td class="py-2.5 pl-2 pr-4 text-right font-bold text-indigo-700">${rate}</td>
           </tr>`;
       }).join("");
+
+      return `
+        <div class="rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
+          <div class="${headerBg} px-4 py-2 text-xs font-bold text-white flex items-center justify-between">
+            <span>${emoji} ${title}</span>
+            <span>${list.length}</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-100 text-slate-500">
+                  <th class="py-2 pl-4 pr-2 font-bold">Student</th>
+                  <th class="py-2 px-2 text-center font-bold">P</th>
+                  <th class="py-2 px-2 text-center font-bold">A</th>
+                  <th class="py-2 px-2 text-center font-bold">L</th>
+                  <th class="py-2 px-2 text-center font-bold">E</th>
+                  <th class="py-2 pl-2 pr-4 text-right font-bold">Rate</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rows}</tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderReports() {
+      const classId = document.getElementById("repClassSelect").value;
+      const cls = appData.classes.find((c) => c.id === classId);
+      const container = document.getElementById("reportsContainer");
+      if (!cls || !cls.students.length) {
+        container.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">No data yet.</p>`;
+        return;
+      }
+      const { boys, girls } = splitAndSortStudents(cls.students);
+      container.innerHTML =
+        buildReportTable("Boys (A–Z)", "👦", boys, "bg-gradient-to-r from-sky-500 to-blue-600", classId) +
+        buildReportTable("Girls (A–Z)", "👧", girls, "bg-gradient-to-r from-pink-500 to-rose-500", classId);
     }
 
     // =========================================================================
     // EXPORTS & BACKUP
     // =========================================================================
     function exportCSV() {
-      let csv = "Class,Date,Student,Status,Remark,HolidayNote\n";
+      let csv = "Class,Date,Group,Student,Status,Remark,HolidayNote\n";
       appData.classes.forEach((cls) => {
+        const { boys, girls } = splitAndSortStudents(cls.students);
+        const ordered = [...boys, ...girls];
         Object.entries(appData.attendance).forEach(([key, rec]) => {
           if (!key.startsWith(cls.id + "_")) return;
           const date = key.slice(cls.id.length + 1);
           if (rec.isHoliday) {
-            csv += `"${cls.name}","${date}","ALL","HOLIDAY","","${rec.holidayNote || ""}"\n`;
+            csv += `"${cls.name}","${date}","ALL","ALL","HOLIDAY","","${rec.holidayNote || ""}"\n`;
           } else {
-            cls.students.forEach((s) => {
+            ordered.forEach((s) => {
               const st = rec.status[s.id] || { state: "", remark: "" };
-              csv += `"${cls.name}","${date}","${s.name}","${st.state}","${(st.remark || "").replace(/"/g, '""')}",""\n`;
+              const grp = s.gender === "F" ? "Girls" : "Boys";
+              csv += `"${cls.name}","${date}","${grp}","${s.name}","${st.state}","${(st.remark || "").replace(/"/g, '""')}",""\n`;
             });
           }
         });
@@ -989,7 +1207,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          appData = JSON.parse(reader.result);
+          appData = normalizeData(JSON.parse(reader.result));
           saveData();
           refreshAllViews();
           showToast("Backup restored");
@@ -1000,7 +1218,6 @@
       reader.readAsText(file);
     }
 
-    // Init date input
     document.getElementById("attDateInput").value = getTodayISO();
   </script>
 </body>
