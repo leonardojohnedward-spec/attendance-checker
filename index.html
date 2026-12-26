@@ -33,8 +33,7 @@
     }
     html, body {
       height: 100%;
-      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 45%, #fdf2f8 100%);
-      background-attachment: fixed;
+      background: #f4f6fb;
       -webkit-tap-highlight-color: transparent;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
@@ -120,18 +119,26 @@
       border-color: #6366f1;
       box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
     }
+
+    /* Professional theme */
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+    .blob-1, .blob-2, .blob-3, #particlesLayer { display: none !important; }
+    .rounded-3xl { border-radius: 1rem !important; }
+    .rounded-2xl { border-radius: .75rem !important; }
+    .shadow-lg, .shadow-md, .shadow-xl, .shadow-2xl { box-shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 4px 12px rgba(15, 23, 42, .06) !important; }
+    .score-input, .date-input-cr { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
 
   <!-- 1. INITIAL LOADING SCREEN -->
-  <div id="bootView" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 text-white">
+  <div id="bootView" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-indigo-600 text-white">
     <img src="icon-512.png" alt="" class="h-16 w-16 rounded-2xl shadow-xl float-icon" onerror="this.style.display='none'" />
     <p class="mt-4 text-sm font-medium tracking-wide text-indigo-100">Loading Attendance Checker...</p>
   </div>
 
   <!-- 2. LOGIN / SIGN UP -->
-  <div id="authView" class="hidden relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-indigo-900 via-violet-800 to-fuchsia-900 px-4 py-10 safe-top safe-bottom">
+  <div id="authView" class="hidden relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-indigo-900 px-4 py-10 safe-top safe-bottom">
     <div class="blob-1 absolute -top-20 -left-20 h-80 w-80 rounded-full bg-cyan-400/30 blur-3xl"></div>
     <div class="blob-2 absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-pink-500/30 blur-3xl"></div>
     <div class="blob-3 absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-indigo-400/35 blur-3xl"></div>
@@ -146,7 +153,7 @@
 
       <div class="mt-6 rounded-3xl border border-white/25 bg-white/95 backdrop-blur-xl p-6 shadow-2xl">
         <div class="grid grid-cols-2 rounded-2xl bg-indigo-50 p-1 mb-5">
-          <button id="modeSignInBtn" type="button" onclick="setAuthMode('signin')" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2 text-xs font-bold text-white shadow-sm transition">Sign In</button>
+          <button id="modeSignInBtn" type="button" onclick="setAuthMode('signin')" class="rounded-xl bg-indigo-600 py-2 text-xs font-bold text-white shadow-sm transition">Sign In</button>
           <button id="modeSignUpBtn" type="button" onclick="setAuthMode('signup')" class="rounded-xl py-2 text-xs font-semibold text-indigo-700/70 hover:text-indigo-900 transition">Create Account</button>
         </div>
 
@@ -167,7 +174,7 @@
               class="w-full rounded-xl border border-indigo-100 bg-indigo-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-200 focus:outline-none transition" />
           </div>
           <button id="authSubmitBtn" type="submit"
-            class="mt-1 w-full rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 hover:opacity-95 active:scale-[0.98] transition">
+            class="mt-1 w-full rounded-xl bg-indigo-600 px-4 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/30 hover:opacity-95 active:scale-[0.98] transition">
             Sign In
           </button>
         </form>
@@ -188,7 +195,7 @@
   <!-- 3. MAIN APPLICATION SHELL -->
   <div id="appShell" class="hidden min-h-screen app-pad-bottom">
 
-    <header class="sticky top-0 z-30 safe-top bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 text-white shadow-md">
+    <header class="sticky top-0 z-30 safe-top bg-indigo-600 text-white shadow-md">
       <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="icon-512.png" alt="" class="h-9 w-9 rounded-xl shadow-md ring-2 ring-white/30 shrink-0" onerror="this.style.display='none'" />
@@ -213,7 +220,7 @@
 
       <!-- OVERVIEW TAB -->
       <section id="tab-overview" class="tab-panel space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 p-5 text-white shadow-lg shadow-indigo-500/20">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-indigo-600 p-5 text-white shadow-lg shadow-indigo-500/20">
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Today's Snapshot</p>
             <h2 id="overviewDateLabel" class="mt-0.5 text-2xl font-bold tracking-tight">--</h2>
@@ -224,19 +231,19 @@
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 p-4 text-white shadow-md shadow-emerald-500/20">
+          <div class="rounded-2xl bg-emerald-500 p-4 text-white shadow-md shadow-emerald-500/20">
             <p class="text-xs font-semibold text-emerald-100">Present</p>
             <p id="statPresent" class="mt-1 text-3xl font-extrabold">0</p>
           </div>
-          <div class="rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 p-4 text-white shadow-md shadow-rose-500/20">
+          <div class="rounded-2xl bg-rose-500 p-4 text-white shadow-md shadow-rose-500/20">
             <p class="text-xs font-semibold text-rose-100">Absent</p>
             <p id="statAbsent" class="mt-1 text-3xl font-extrabold">0</p>
           </div>
-          <div class="rounded-2xl bg-gradient-to-br from-amber-400 to-orange-500 p-4 text-white shadow-md shadow-amber-500/20">
+          <div class="rounded-2xl bg-amber-400 p-4 text-white shadow-md shadow-amber-500/20">
             <p class="text-xs font-semibold text-amber-50">Late</p>
             <p id="statLate" class="mt-1 text-3xl font-extrabold">0</p>
           </div>
-          <div class="rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 p-4 text-white shadow-md shadow-sky-500/20">
+          <div class="rounded-2xl bg-sky-500 p-4 text-white shadow-md shadow-sky-500/20">
             <p class="text-xs font-semibold text-sky-100">Excused</p>
             <p id="statExcused" class="mt-1 text-3xl font-extrabold">0</p>
           </div>
@@ -275,7 +282,7 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="markAllPresent()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95 transition">✓ Mark All Present</button>
+              <button onclick="markAllPresent()" class="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95 transition">✓ Mark All Present</button>
               <label class="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-800 cursor-pointer">
                 <input id="attHolidayToggle" type="checkbox" onchange="toggleHolidayDay()" class="h-3.5 w-3.5 rounded border-amber-300 text-amber-600 focus:ring-amber-500" />
                 <span>Holiday / No Class</span>
@@ -292,8 +299,8 @@
         <div id="attHolidayBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-sm font-bold text-amber-900"></div>
 
         <div id="attJumpBar" class="hidden flex items-center gap-2">
-          <a href="#att-boys-section" class="flex-1 text-center rounded-xl bg-sky-100 border border-sky-200 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-200 transition">👦 Boys (<span id="attBoysCount">0</span>)</a>
-          <a href="#att-girls-section" class="flex-1 text-center rounded-xl bg-pink-100 border border-pink-200 py-1.5 text-xs font-bold text-pink-800 hover:bg-pink-200 transition">👧 Girls (<span id="attGirlsCount">0</span>)</a>
+          <a href="#att-boys-section" class="flex-1 text-center rounded-xl bg-sky-100 border border-sky-200 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-200 transition">Boys (<span id="attBoysCount">0</span>)</a>
+          <a href="#att-girls-section" class="flex-1 text-center rounded-xl bg-pink-100 border border-pink-200 py-1.5 text-xs font-bold text-pink-800 hover:bg-pink-200 transition">Girls (<span id="attGirlsCount">0</span>)</a>
         </div>
 
         <div id="attList" class="space-y-4"></div>
@@ -306,7 +313,7 @@
           <div class="mt-3 flex flex-wrap gap-2">
             <input id="newClassName" type="text" placeholder="Section name (e.g., Grade 6 - Rizal)" class="flex-1 min-w-[180px] rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
             <input id="newClassSubject" type="text" placeholder="Subject / Advisory" class="flex-1 min-w-[150px] rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
-            <button onclick="addClass()" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:opacity-95 transition">Add Class</button>
+            <button onclick="addClass()" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:opacity-95 transition">Add Class</button>
           </div>
         </div>
         <div id="classesList" class="grid gap-3 sm:grid-cols-2"></div>
@@ -322,10 +329,10 @@
           <div class="flex flex-wrap gap-2">
             <input id="newStudentName" type="text" placeholder="Last Name, First Name" onkeydown="if(event.key==='Enter') addStudent()" class="flex-1 min-w-[180px] rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
             <select id="newStudentGender" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 focus:border-indigo-500 focus:outline-none">
-              <option value="M">👦 Boy</option>
-              <option value="F">👧 Girl</option>
+              <option value="M">Boy</option>
+              <option value="F">Girl</option>
             </select>
-            <button onclick="addStudent()" class="rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:opacity-95 transition">Add</button>
+            <button onclick="addStudent()" class="rounded-xl bg-indigo-600 px-5 py-2 text-sm font-bold text-white shadow-sm hover:opacity-95 transition">Add</button>
           </div>
           <details class="pt-1">
             <summary class="cursor-pointer text-xs font-bold text-indigo-600 hover:underline">+ Bulk paste class list (auto-sorted A–Z)</summary>
@@ -357,7 +364,7 @@
               <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">My Class Records</p>
               <p class="text-[11px] text-slate-400">Tap a tab to switch classes</p>
             </div>
-            <button onclick="openAddClassRecordForm()" class="inline-flex items-center gap-1 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition">
+            <button onclick="openAddClassRecordForm()" class="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition">
               <span>+ New Class</span>
             </button>
           </div>
@@ -380,14 +387,14 @@
         </div>
 
         <!-- 2. Engaging Active Class Header + Direct Action Bar -->
-        <div class="rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-4 sm:p-5 text-white shadow-lg shadow-indigo-500/20 space-y-4">
+        <div class="rounded-3xl bg-indigo-600 p-4 sm:p-5 text-white shadow-lg shadow-indigo-500/20 space-y-4">
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-100">Active Class Record</p>
               <h2 id="crActiveBanner" class="mt-0.5 text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">No class selected</h2>
               <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                <span class="rounded-full bg-white/20 px-2.5 py-0.5">👦 <span id="crBoysCount">0</span> Boys</span>
-                <span class="rounded-full bg-white/20 px-2.5 py-0.5">👧 <span id="crGirlsCount">0</span> Girls</span>
+                <span class="rounded-full bg-white/20 px-2.5 py-0.5"><span id="crBoysCount">0</span> Boys</span>
+                <span class="rounded-full bg-white/20 px-2.5 py-0.5"><span id="crGirlsCount">0</span> Girls</span>
                 <span id="crTemplateBadge" class="hidden rounded-full bg-emerald-400/30 border border-emerald-200/40 px-2.5 py-0.5 text-emerald-50">Template Linked</span>
               </div>
             </div>
@@ -430,7 +437,7 @@
                 <span id="crImportProgressPct">0%</span>
               </div>
               <div class="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-emerald-200/80">
-                <div id="crImportProgressBar" class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 transition-all duration-300" style="width: 0%"></div>
+                <div id="crImportProgressBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
               </div>
             </div>
           </div>
@@ -472,7 +479,7 @@
           <div class="flex flex-wrap gap-2">
             <button onclick="uploadToCloud(true)" class="rounded-xl bg-indigo-50 border border-indigo-200 px-3 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100">Push to Cloud</button>
             <button onclick="pullFromCloud(true)" class="rounded-xl bg-sky-50 border border-sky-200 px-3 py-1.5 text-xs font-bold text-sky-700 hover:bg-sky-100">Pull Latest</button>
-            <button onclick="exportCSV()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95">Export CSV</button>
+            <button onclick="exportCSV()" class="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:opacity-95">Export CSV</button>
             <button onclick="downloadBackup()" class="rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">JSON Backup</button>
             <label class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50">
               Restore
@@ -740,9 +747,9 @@
       const isSignUp = mode === "signup";
       document.getElementById("modeSignInBtn").className = isSignUp
         ? "rounded-xl py-2 text-xs font-semibold text-indigo-700/70 hover:text-indigo-900 transition"
-        : "rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2 text-xs font-bold text-white shadow-sm transition";
+        : "rounded-xl bg-indigo-600 py-2 text-xs font-bold text-white shadow-sm transition";
       document.getElementById("modeSignUpBtn").className = isSignUp
-        ? "rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 py-2 text-xs font-bold text-white shadow-sm transition"
+        ? "rounded-xl bg-indigo-600 py-2 text-xs font-bold text-white shadow-sm transition"
         : "rounded-xl py-2 text-xs font-semibold text-indigo-700/70 hover:text-indigo-900 transition";
       document.getElementById("confirmPasswordWrap").classList.toggle("hidden", !isSignUp);
       document.getElementById("forgotPassBtn").classList.toggle("hidden", isSignUp);
@@ -1105,8 +1112,8 @@
         return;
       }
       listEl.innerHTML =
-        renderAttendanceGroupCard("att-boys-section", "Boys (A–Z)", "👦", boys, "bg-gradient-to-r from-sky-500 to-blue-600", "border-sky-100", classId, date, rec) +
-        renderAttendanceGroupCard("att-girls-section", "Girls (A–Z)", "👧", girls, "bg-gradient-to-r from-pink-500 to-rose-500", "border-pink-100", classId, date, rec);
+        renderAttendanceGroupCard("att-boys-section", "Boys (A–Z)", "", boys, "bg-sky-500", "border-sky-100", classId, date, rec) +
+        renderAttendanceGroupCard("att-girls-section", "Girls (A–Z)", "", girls, "bg-pink-500", "border-pink-100", classId, date, rec);
     }
 
     function setAttendance(classId, date, studentId, state) {
@@ -1215,8 +1222,8 @@
       if (!cls) { list.innerHTML = `<div class="md:col-span-2 rounded-3xl bg-white p-8 text-center text-xs text-slate-400">Add a class first.</div>`; return; }
       const { boys, girls } = splitAndSortStudents(cls.students);
       list.innerHTML =
-        renderStudentRosterCard("Boys (A–Z)", "👦", boys, "bg-gradient-to-r from-sky-500 to-blue-600", "border-sky-100", classId) +
-        renderStudentRosterCard("Girls (A–Z)", "👧", girls, "bg-gradient-to-r from-pink-500 to-rose-500", "border-pink-100", classId);
+        renderStudentRosterCard("Boys (A–Z)", "", boys, "bg-sky-500", "border-sky-100", classId) +
+        renderStudentRosterCard("Girls (A–Z)", "", girls, "bg-pink-500", "border-pink-100", classId);
     }
     function addStudent() {
       const classId = document.getElementById("stuClassSelect").value;
@@ -1292,16 +1299,37 @@
       renderClassRecord();
     }
 
+    function gradeNumber(grade) {
+      const m = String(grade || "").match(/\d+/);
+      return m ? parseInt(m[0], 10) : null;
+    }
+
+    // Class record tabs in display order: grade level (numeric), then section, then subject.
+    // Tabs without a grade number are placed last.
+    function sortedClassRecordTabs() {
+      const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
+      return [...appData.classRecordTabs].sort((a, b) => {
+        const ga = gradeNumber(a.grade), gb = gradeNumber(b.grade);
+        if (ga !== gb) {
+          if (ga === null) return 1;
+          if (gb === null) return -1;
+          return ga - gb;
+        }
+        return collator.compare(a.section || "", b.section || "")
+          || collator.compare(a.subject || "", b.subject || "");
+      });
+    }
+
     function renderCrTabsBar() {
       const bar = document.getElementById("crClassTabsBar");
       if (!bar) return;
-      bar.innerHTML = appData.classRecordTabs.map((t) => {
+      bar.innerHTML = sortedClassRecordTabs().map((t) => {
         const active = t.id === activeCrId;
         const label = formatCrTabLabel(t);
         return `
           <button onclick="selectCrTab('${t.id}')" class="shrink-0 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
             active
-              ? "bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm"
+              ? "bg-indigo-600 text-white shadow-sm"
               : "bg-indigo-50 text-indigo-800 hover:bg-indigo-100"
           }">
             ${escapeHtml(label)} <span class="ml-1 opacity-75">(${(t.students || []).length})</span>
@@ -1771,8 +1799,8 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              ${boys.length ? `<tr class="bg-sky-100/80"><td colspan="15" class="px-3 py-1.5 font-bold text-sky-900 text-[11px]">👦 BOYS (${boys.length})</td></tr>${renderRows(boys, 1)}` : ""}
-              ${girls.length ? `<tr class="bg-pink-100/80"><td colspan="15" class="px-3 py-1.5 font-bold text-pink-900 text-[11px]">👧 GIRLS (${girls.length})</td></tr>${renderRows(girls, 1)}` : ""}
+              ${boys.length ? `<tr class="bg-sky-100/80"><td colspan="15" class="px-3 py-1.5 font-bold text-sky-900 text-[11px]">BOYS (${boys.length})</td></tr>${renderRows(boys, 1)}` : ""}
+              ${girls.length ? `<tr class="bg-pink-100/80"><td colspan="15" class="px-3 py-1.5 font-bold text-pink-900 text-[11px]">GIRLS (${girls.length})</td></tr>${renderRows(girls, 1)}` : ""}
             </tbody>
           </table>
         </div>`;
@@ -1868,8 +1896,8 @@
       if (!cls || !cls.students.length) { container.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">No data yet.</p>`; return; }
       const { boys, girls } = splitAndSortStudents(cls.students);
       container.innerHTML =
-        buildReportTable("Boys (A–Z)", "👦", boys, "bg-gradient-to-r from-sky-500 to-blue-600", classId) +
-        buildReportTable("Girls (A–Z)", "👧", girls, "bg-gradient-to-r from-pink-500 to-rose-500", classId);
+        buildReportTable("Boys (A–Z)", "", boys, "bg-sky-500", classId) +
+        buildReportTable("Girls (A–Z)", "", girls, "bg-pink-500", classId);
     }
 
     function exportCSV() {
