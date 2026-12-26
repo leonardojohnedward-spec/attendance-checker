@@ -122,11 +122,37 @@
 
     /* Professional theme */
     body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-    .blob-1, .blob-2, .blob-3, #particlesLayer { display: none !important; }
     .rounded-3xl { border-radius: 1rem !important; }
     .rounded-2xl { border-radius: .75rem !important; }
     .shadow-lg, .shadow-md, .shadow-xl, .shadow-2xl { box-shadow: 0 1px 3px rgba(15, 23, 42, .08), 0 4px 12px rgba(15, 23, 42, .06) !important; }
     .score-input, .date-input-cr { font-variant-numeric: tabular-nums; }
+
+    /* Login screen */
+    .auth-bg { background: linear-gradient(-45deg, #1e1b4b, #4c1d95, #9d174d, #1e3a8a); background-size: 400% 400%; animation: gradientShift 14s ease infinite; }
+    .logo-ring { position: relative; }
+    .logo-ring::before { content: ""; position: absolute; inset: -9px; border-radius: 1.25rem; border: 2px dashed rgba(255, 255, 255, .45); animation: spin 14s linear infinite; }
+    .shimmer-text { background: linear-gradient(90deg, #ffffff 0%, #c7d2fe 35%, #ffffff 50%, #f5d0fe 70%, #ffffff 100%); background-size: 200% auto; -webkit-background-clip: text; background-clip: text; color: transparent !important; animation: shine 4s linear infinite; }
+
+    /* Overview */
+    .hero-animated { background: linear-gradient(-45deg, #4f46e5, #7c3aed, #db2777, #4338ca) !important; background-size: 300% 300%; animation: gradientShift 12s ease infinite; }
+    .quote-animated { background: linear-gradient(120deg, #0f766e, #0e7490, #1d4ed8, #0f766e) !important; background-size: 300% 300%; animation: gradientShift 14s ease infinite; }
+    .hero-sheen { position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(110deg, transparent, rgba(255, 255, 255, .28), transparent); animation: sheen 5s ease-in-out infinite; pointer-events: none; }
+    .particle-dark { background: rgba(79, 70, 229, .16); }
+    .welcome-text { animation: fadeSlide .8s ease both; }
+    #tab-overview > div { animation: riseIn .6s ease backwards; }
+    #tab-overview > div:nth-child(2) { animation-delay: .08s; }
+    #tab-overview > div:nth-child(3) { animation-delay: .16s; }
+    #tab-overview > div:nth-child(4) { animation-delay: .24s; }
+    #tab-overview > div:nth-child(5) { animation-delay: .32s; }
+    #tab-overview .grid > div { transition: transform .2s ease, box-shadow .2s ease; }
+    #tab-overview .grid > div:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15, 23, 42, .12); }
+
+    @keyframes gradientShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+    @keyframes shine { to { background-position: 200% center; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes sheen { 0% { left: -60%; } 100% { left: 130%; } }
+    @keyframes riseIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes fadeSlide { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
@@ -138,7 +164,7 @@
   </div>
 
   <!-- 2. LOGIN / SIGN UP -->
-  <div id="authView" class="hidden relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-indigo-900 px-4 py-10 safe-top safe-bottom">
+  <div id="authView" class="hidden relative min-h-screen flex flex-col items-center justify-center overflow-hidden auth-bg px-4 py-10 safe-top safe-bottom">
     <div class="blob-1 absolute -top-20 -left-20 h-80 w-80 rounded-full bg-cyan-400/30 blur-3xl"></div>
     <div class="blob-2 absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-pink-500/30 blur-3xl"></div>
     <div class="blob-3 absolute -bottom-24 left-1/4 h-80 w-80 rounded-full bg-indigo-400/35 blur-3xl"></div>
@@ -146,8 +172,8 @@
 
     <div class="relative z-10 w-full max-w-[380px]">
       <div class="flex flex-col items-center text-center">
-        <img src="icon-512.png" alt="Attendance Checker" class="float-icon h-16 w-16 rounded-2xl shadow-2xl ring-4 ring-white/20 mb-4" onerror="this.style.display='none'" />
-        <h1 class="text-2xl font-bold tracking-tight text-white drop-shadow-sm">Attendance Checker</h1>
+        <img src="icon-512.png" alt="Attendance Checker" class="logo-ring float-icon h-16 w-16 rounded-2xl shadow-2xl ring-4 ring-white/20 mb-4" onerror="this.style.display='none'" />
+        <h1 class="shimmer-text text-2xl font-bold tracking-tight text-white drop-shadow-sm">Attendance Checker</h1>
         <p id="authSubtitle" class="mt-1 text-sm text-indigo-100/90">Sign in to access your classes & cloud sync</p>
       </div>
 
@@ -219,8 +245,32 @@
     <main class="mx-auto max-w-6xl px-4 py-5 space-y-5">
 
       <!-- OVERVIEW TAB -->
-      <section id="tab-overview" class="tab-panel space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-indigo-600 p-5 text-white shadow-lg shadow-indigo-500/20">
+      <section id="tab-overview" class="tab-panel relative isolate space-y-5">
+        <div id="overviewParticles" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden"></div>
+
+        <div class="relative overflow-hidden rounded-3xl border border-indigo-100 bg-white/95 p-5 shadow-sm">
+          <div class="blob-1 absolute -top-12 -right-10 h-40 w-40 rounded-full bg-indigo-200/60 blur-2xl"></div>
+          <div class="blob-3 absolute -bottom-14 right-28 h-32 w-32 rounded-full bg-pink-200/60 blur-2xl"></div>
+          <div class="relative flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p id="welcomeText" class="welcome-text text-2xl font-extrabold tracking-tight text-slate-900">Welcome, Teacher!</p>
+              <p id="welcomeSub" class="mt-0.5 text-xs text-slate-500"></p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="mr-1 text-[11px] font-bold text-slate-500">Address me as</span>
+              <button id="titleBtnM" type="button" onclick="setTeacherTitle('M')" class="rounded-xl px-3.5 py-1.5 text-xs font-bold transition">Sir</button>
+              <button id="titleBtnF" type="button" onclick="setTeacherTitle('F')" class="rounded-xl px-3.5 py-1.5 text-xs font-bold transition">Ma'am</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="quote-animated relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-teal-600/20">
+          <span class="hero-sheen"></span>
+          <p class="relative text-[11px] font-bold uppercase tracking-wider text-teal-100">Today's Inspiration</p>
+          <p id="dailyQuote" class="relative mt-2 text-lg font-semibold leading-snug"></p>
+          <p id="dailyQuoteSource" class="relative mt-2 text-xs text-teal-100"></p>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 hero-animated relative overflow-hidden rounded-3xl p-5 text-white shadow-lg shadow-indigo-500/20"><span class="hero-sheen"></span>
           <div>
             <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Today's Snapshot</p>
             <h2 id="overviewDateLabel" class="mt-0.5 text-2xl font-bold tracking-tight">--</h2>
@@ -263,6 +313,18 @@
 
       <!-- ATTENDANCE TAB -->
       <section id="tab-attendance" class="tab-panel hidden space-y-4">
+        <div class="rounded-3xl border border-indigo-100 bg-white/95 p-4 shadow-sm flex flex-wrap items-end gap-3">
+          <div class="min-w-[170px]">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">School Term</label>
+            <select id="attTermSelect" onchange="setAttTerm(this.value)" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none">
+              <option value="">Select term…</option>
+              <option value="1">Term 1</option>
+              <option value="2">Term 2</option>
+              <option value="3">Term 3</option>
+            </select>
+          </div>
+          <p id="attTermHint" class="text-xs text-slate-500 flex-1 min-w-[200px]"></p>
+        </div>
         <div class="rounded-3xl border border-indigo-100 bg-white/95 p-4 shadow-sm space-y-3">
           <div class="grid gap-3 sm:grid-cols-2">
             <div>
@@ -296,6 +358,7 @@
           </div>
         </div>
 
+        <div id="attWeekendBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900"></div>
         <div id="attHolidayBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-sm font-bold text-amber-900"></div>
 
         <div id="attJumpBar" class="hidden flex items-center gap-2">
@@ -374,7 +437,13 @@
           <!-- Collapsible New Class Creator -->
           <div id="crNewClassBox" class="hidden rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 space-y-2.5">
             <p class="text-xs font-bold text-indigo-900">Create a New Class Record Tab</p>
-            <div class="grid gap-2 sm:grid-cols-3">
+            <div class="grid gap-2 sm:grid-cols-4">
+              <select id="crNewTerm" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none">
+                <option value="">Term…</option>
+                <option value="1">Term 1</option>
+                <option value="2">Term 2</option>
+                <option value="3">Term 3</option>
+              </select>
               <select id="crNewSubject" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none"></select>
               <input id="crNewGrade" type="text" placeholder="Grade Level (e.g., Grade 6)" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none" />
               <input id="crNewSection" type="text" placeholder="Section (e.g., Rizal)" class="rounded-xl border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-slate-800 focus:border-indigo-500 focus:outline-none" />
@@ -393,6 +462,12 @@
               <p class="text-[10px] font-bold uppercase tracking-wider text-indigo-100">Active Class Record</p>
               <h2 id="crActiveBanner" class="mt-0.5 text-xl sm:text-2xl font-extrabold tracking-tight leading-tight">No class selected</h2>
               <div class="mt-2 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                <select id="crTermSelect" onchange="setCrTerm(this.value)" class="rounded-lg bg-white text-indigo-900 px-2.5 py-1 text-[11px] font-bold focus:outline-none">
+                  <option value="">Select term…</option>
+                  <option value="1">Term 1</option>
+                  <option value="2">Term 2</option>
+                  <option value="3">Term 3</option>
+                </select>
                 <span class="rounded-full bg-white/20 px-2.5 py-0.5"><span id="crBoysCount">0</span> Boys</span>
                 <span class="rounded-full bg-white/20 px-2.5 py-0.5"><span id="crGirlsCount">0</span> Girls</span>
                 <span id="crTemplateBadge" class="hidden rounded-full bg-emerald-400/30 border border-emerald-200/40 px-2.5 py-0.5 text-emerald-50">Template Linked</span>
@@ -491,6 +566,12 @@
         <div class="rounded-3xl border border-indigo-100 bg-white/95 shadow-sm overflow-hidden">
           <div class="flex flex-wrap items-center justify-between gap-2 px-5 py-4 border-b border-indigo-50">
             <h3 class="text-base font-bold text-slate-900">Cumulative Report</h3>
+            <select id="repTermSelect" onchange="renderReports()" class="rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-900 focus:border-indigo-500 focus:outline-none">
+              <option value="">All terms</option>
+              <option value="1">Term 1</option>
+              <option value="2">Term 2</option>
+              <option value="3">Term 3</option>
+            </select>
             <select id="repClassSelect" onchange="renderReports()" class="rounded-xl border border-indigo-200 bg-indigo-50/50 px-3 py-1.5 text-xs font-bold text-indigo-900 focus:border-indigo-500 focus:outline-none"></select>
           </div>
           <div id="reportsContainer" class="p-4 space-y-5"></div>
@@ -530,31 +611,32 @@
     </nav>
   </div>
 
-  <!-- Double-Confirmation Modal for Clearing Scores -->
-  <div id="clearScoresModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+  <!-- Double authentication modal for every delete / clear action -->
+  <div id="dangerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border border-rose-100 space-y-4">
       <div>
-        <h3 class="text-base font-bold text-slate-900">Clear All Scores?</h3>
-        <p id="clearModalSubtitle" class="mt-1 text-xs text-slate-500">This will erase all WW, PT, and EX student scores for this class tab.</p>
+        <h3 id="dangerTitle" class="text-base font-bold text-slate-900"></h3>
+        <p id="dangerDetail" class="mt-1 text-xs text-slate-500"></p>
       </div>
 
-      <div id="clearStep1" class="space-y-4">
+      <div id="dangerStep1" class="space-y-4">
         <label class="flex items-start gap-2.5 rounded-2xl bg-amber-50 border border-amber-200 p-3 cursor-pointer">
-          <input id="clearAckCheck" type="checkbox" onchange="document.getElementById('clearNextBtn').disabled = !this.checked" class="mt-0.5 h-4 w-4 rounded border-amber-300 text-rose-600 focus:ring-rose-500" />
-          <span class="text-xs font-medium text-amber-900">I understand that clearing scores cannot be undone unless I have a backup.</span>
+          <input id="dangerAck" type="checkbox" onchange="document.getElementById('dangerNextBtn').disabled = !this.checked" class="mt-0.5 h-4 w-4 rounded border-amber-300 text-rose-600 focus:ring-rose-500" />
+          <span class="text-xs font-medium text-amber-900">Step 1 of 2: I understand this cannot be undone unless I have a backup.</span>
         </label>
         <div class="flex gap-2">
-          <button onclick="closeClearScoresModal()" class="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button id="clearNextBtn" disabled onclick="goToClearStep2()" class="flex-1 rounded-xl bg-amber-500 py-2 text-xs font-bold text-white hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed">Continue</button>
+          <button onclick="closeDangerModal()" class="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button id="dangerNextBtn" disabled onclick="goDangerStep2()" class="flex-1 rounded-xl bg-amber-500 py-2 text-xs font-bold text-white hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed">Continue</button>
         </div>
       </div>
 
-      <div id="clearStep2" class="hidden space-y-3">
-        <p class="text-xs font-medium text-slate-700">Type <strong class="text-rose-600">DELETE</strong> below to permanently clear all scores:</p>
-        <input id="clearConfirmInput" type="text" placeholder="Type DELETE" oninput="document.getElementById('clearConfirmBtn').disabled = (this.value.trim().toUpperCase() !== 'DELETE')" class="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-sm font-bold text-slate-900 uppercase focus:border-rose-500 focus:bg-white focus:outline-none" />
+      <div id="dangerStep2" class="hidden space-y-3">
+        <p class="text-xs font-medium text-slate-700">Step 2 of 2: enter your account password to confirm.</p>
+        <input id="dangerPassword" type="password" autocomplete="current-password" placeholder="Account password" onkeydown="if(event.key==='Enter') confirmDangerAction()" class="w-full rounded-xl border border-rose-200 bg-rose-50/40 px-3 py-2 text-sm text-slate-900 focus:border-rose-500 focus:bg-white focus:outline-none" />
+        <p id="dangerError" class="hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-medium text-rose-600"></p>
         <div class="flex gap-2">
-          <button onclick="closeClearScoresModal()" class="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
-          <button id="clearConfirmBtn" disabled onclick="executeClearScores()" class="flex-1 rounded-xl bg-rose-600 py-2 text-xs font-bold text-white hover:bg-rose-700 disabled:opacity-40 disabled:cursor-not-allowed">Clear Scores</button>
+          <button onclick="closeDangerModal()" class="flex-1 rounded-xl border border-slate-200 bg-white py-2 text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button id="dangerConfirmBtn" onclick="confirmDangerAction()" class="flex-1 rounded-xl bg-rose-600 py-2 text-xs font-bold text-white hover:bg-rose-700">Confirm</button>
         </div>
       </div>
     </div>
@@ -594,6 +676,123 @@
     const db = firebase.firestore();
 
     const STORAGE_KEY = "attendance_checker_data_v4";
+    const TERM_NAMES = { 1: "Term 1", 2: "Term 2", 3: "Term 3" };
+
+    function isWeekendDate(date) {
+      const day = new Date(date + "T00:00:00").getDay();
+      return day === 0 || day === 6;
+    }
+
+    function weekdayName(date) {
+      return new Date(date + "T00:00:00").toLocaleDateString(undefined, { weekday: "long" });
+    }
+
+    // One school term per date, shared by all classes. Returns 1, 2, 3 or null.
+    function getTermForDate(date) {
+      const t = Number((appData.termByDate || {})[date]);
+      return TERM_NAMES[t] ? t : null;
+    }
+
+    // Attendance can be marked only when a term is chosen and, on weekends, the class is enabled.
+    function canRecordAttendance(classId, date) {
+      if (!getTermForDate(date)) {
+        showToast("Select the school term for this date first");
+        return false;
+      }
+      const rec = appData.attendance[getDayKey(classId, date)];
+      if (isWeekendDate(date) && !(rec && rec.weekendClass)) {
+        showToast("Weekend: enable the class for this day first");
+        return false;
+      }
+      return true;
+    }
+
+    // Daily inspiration: one quote per day, cycling through the list.
+    const DAILY_QUOTES = [
+      { text: "Whatever you do, work at it with all your heart, as working for the Lord, not for human masters.", source: "Colossians 3:23 (NIV)" },
+      { text: "Whatever your hand finds to do, do it with all your might.", source: "Ecclesiastes 9:10 (NIV)" },
+      { text: "Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up.", source: "Galatians 6:9 (NIV)" },
+      { text: "Do you see someone skilled in their work? They will serve before kings.", source: "Proverbs 22:29 (NIV)" },
+      { text: "Commit to the Lord whatever you do, and he will establish your plans.", source: "Proverbs 16:3 (NIV)" },
+      { text: "Be strong and courageous. Do not be afraid; do not be discouraged.", source: "Joshua 1:9 (NIV)" },
+      { text: "A sluggard's appetite is never filled, but the desires of the diligent are fully satisfied.", source: "Proverbs 13:4 (NIV)" },
+      { text: "Always give yourselves fully to the work of the Lord, because your labor in the Lord is not in vain.", source: "1 Corinthians 15:58 (NIV)" },
+      { text: "Genius is one percent inspiration and ninety-nine percent perspiration.", source: "Thomas A. Edison" },
+      { text: "Success is the sum of small efforts, repeated day in and day out.", source: "Robert Collier" },
+      { text: "Education is the most powerful weapon which you can use to change the world.", source: "Nelson Mandela" },
+      { text: "Start where you are. Use what you have. Do what you can.", source: "Arthur Ashe" },
+      { text: "The only place where success comes before work is in the dictionary.", source: "Vidal Sassoon" },
+      { text: "Quality is not an act, it is a habit.", source: "Aristotle (commonly attributed)" },
+      { text: "The best way to predict the future is to create it.", source: "Peter Drucker (commonly attributed)" },
+      { text: "Believe you can and you're halfway there.", source: "Theodore Roosevelt (commonly attributed)" },
+      { text: "Diligence is the mother of good luck.", source: "Benjamin Franklin, Poor Richard's Almanack" },
+      { text: "Lost time is never found again.", source: "Benjamin Franklin" },
+      { text: "It does not matter how slowly you go as long as you do not stop.", source: "Confucius (commonly attributed)" },
+      { text: "Success usually comes to those who are too busy to be looking for it.", source: "Henry David Thoreau (commonly attributed)" }
+    ];
+
+    function dailyQuote(now = new Date()) {
+      const start = new Date(now.getFullYear(), 0, 0);
+      const dayOfYear = Math.floor((now - start) / 86400000);
+      return DAILY_QUOTES[dayOfYear % DAILY_QUOTES.length];
+    }
+
+    function renderDailyQuote() {
+      const q = dailyQuote();
+      document.getElementById("dailyQuote").textContent = `"${q.text}"`;
+      document.getElementById("dailyQuoteSource").textContent = `— ${q.source}`;
+    }
+
+    function renderWelcome() {
+      const g = (appData.profile || {}).gender;
+      document.getElementById("welcomeText").textContent =
+        g === "M" ? "Welcome, Sir!" : g === "F" ? "Welcome, Ma'am!" : "Welcome, Teacher!";
+      document.getElementById("welcomeSub").textContent = g
+        ? "Here is your snapshot for today."
+        : "Choose how you would like to be addressed.";
+      const on = "rounded-xl px-3.5 py-1.5 text-xs font-bold transition bg-indigo-600 text-white shadow-sm";
+      const off = "rounded-xl px-3.5 py-1.5 text-xs font-bold transition bg-indigo-50 text-indigo-700 hover:bg-indigo-100";
+      document.getElementById("titleBtnM").className = g === "M" ? on : off;
+      document.getElementById("titleBtnF").className = g === "F" ? on : off;
+    }
+
+    function setTeacherTitle(gender) {
+      appData.profile = { ...(appData.profile || {}), gender };
+      saveData(); renderWelcome();
+    }
+
+    // Numbers on the stat cards count up when they change
+    function countUp(id, target) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const from = Number(el.dataset.value || 0);
+      el.dataset.value = String(target);
+      const start = performance.now();
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / 600);
+        const eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(from + (target - from) * eased);
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function spawnParticles(layerId, colorClass, count) {
+      const layer = document.getElementById(layerId);
+      if (!layer || layer.childElementCount) return;
+      for (let i = 0; i < count; i++) {
+        const dot = document.createElement("div");
+        const size = 5 + Math.random() * 10;
+        dot.className = "particle " + colorClass;
+        dot.style.width = `${size}px`;
+        dot.style.height = `${size}px`;
+        dot.style.left = `${Math.random() * 100}%`;
+        dot.style.animationDuration = `${12 + Math.random() * 14}s`;
+        dot.style.animationDelay = `${Math.random() * 12}s`;
+        layer.appendChild(dot);
+      }
+    }
+
     const SUBJECT_OPTIONS = [
       "Mathematics", "Science", "English", "Filipino",
       "GMRC / EsP", "MAPEH", "Araling Panlipunan", "TLE", "Computer"
@@ -648,6 +847,8 @@
         sortStudents(c);
       });
       if (!data.attendance) data.attendance = {};
+      if (!data.termByDate || typeof data.termByDate !== "object") data.termByDate = {};
+      if (!data.profile || typeof data.profile !== "object") data.profile = {};
       if (!Array.isArray(data.classRecordTabs)) {
         data.classRecordTabs = [];
         if (data.classRecords && typeof data.classRecords === "object") {
@@ -1006,6 +1207,8 @@
 
     function renderOverview() {
       const today = getTodayISO();
+      renderWelcome();
+      renderDailyQuote();
       document.getElementById("overviewDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
       let p = 0, a = 0, l = 0, e = 0, totalStudents = 0;
       appData.classes.forEach((c) => {
@@ -1020,10 +1223,10 @@
           });
         }
       });
-      document.getElementById("statPresent").textContent = p;
-      document.getElementById("statAbsent").textContent = a;
-      document.getElementById("statLate").textContent = l;
-      document.getElementById("statExcused").textContent = e;
+      countUp("statPresent", p);
+      countUp("statAbsent", a);
+      countUp("statLate", l);
+      countUp("statExcused", e);
       document.getElementById("overviewClassSummary").textContent = `${appData.classes.length} class${appData.classes.length === 1 ? "" : "es"} • ${totalStudents} students`;
       document.getElementById("overviewClassList").innerHTML = appData.classes.length
         ? appData.classes.map((c) => {
@@ -1085,6 +1288,16 @@
       const noteWrap = document.getElementById("holidayNoteWrap");
       const holToggle = document.getElementById("attHolidayToggle");
       const holNote = document.getElementById("attHolidayNote");
+      // School term for this date (one term per date, shared by all classes)
+      const term = getTermForDate(date);
+      document.getElementById("attTermSelect").value = term ? String(term) : "";
+      const termHint = document.getElementById("attTermHint");
+      termHint.textContent = term
+        ? `Recording under ${TERM_NAMES[term]}.`
+        : "Select the school term for this date before marking attendance.";
+      termHint.className = term ? "text-xs text-slate-500 flex-1 min-w-[200px]" : "text-xs font-bold text-amber-700 flex-1 min-w-[200px]";
+      document.getElementById("attWeekendBanner").classList.add("hidden");
+
       if (!cls) {
         jumpBar.classList.add("hidden");
         listEl.innerHTML = `<div class="rounded-3xl bg-white p-8 text-center text-xs text-slate-400">Add a class first.</div>`;
@@ -1094,11 +1307,28 @@
       holToggle.checked = !!rec.isHoliday;
       holNote.value = rec.holidayNote || "";
       noteWrap.classList.toggle("hidden", !rec.isHoliday);
+      // Saturdays and Sundays: no attendance unless the class is enabled for that day
+      if (cls && isWeekendDate(date)) {
+        const weekendEl = document.getElementById("attWeekendBanner");
+        const enabled = !!rec.weekendClass;
+        weekendEl.classList.remove("hidden");
+        weekendEl.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2"><span>${enabled
+          ? `<strong>${weekdayName(date)}:</strong> class enabled for ${escapeHtml(cls.name)}.`
+          : `<strong>${weekdayName(date)}:</strong> no attendance on weekends. Enable this only if there is a class.`}</span><button onclick="toggleWeekendClass()" class="rounded-xl px-3 py-1.5 text-xs font-bold ${enabled
+          ? "bg-white border border-amber-300 text-amber-900 hover:bg-amber-100"
+          : "bg-amber-500 text-white hover:bg-amber-600"}">${enabled ? "Turn off" : "Enable class this day"}</button></div>`;
+      }
+
       if (rec.isHoliday) {
         jumpBar.classList.add("hidden");
         bannerEl.textContent = `Holiday / No Class${rec.holidayNote ? " — " + rec.holidayNote : ""}`;
         bannerEl.classList.remove("hidden");
         listEl.innerHTML = "";
+        return;
+      }
+      if (isWeekendDate(date) && !rec.weekendClass) {
+        jumpBar.classList.add("hidden");
+        listEl.innerHTML = `<div class="rounded-3xl bg-white p-8 text-center text-xs text-slate-400">No attendance is recorded on ${weekdayName(date)}. Enable the class above if there is one.</div>`;
         return;
       }
       bannerEl.classList.add("hidden");
@@ -1117,22 +1347,27 @@
     }
 
     function setAttendance(classId, date, studentId, state) {
+      if (!canRecordAttendance(classId, date)) { renderAttendance(); return; }
       const rec = ensureDayRecord(classId, date);
       if (!rec.status[studentId]) rec.status[studentId] = { state: "", remark: "" };
       rec.status[studentId].state = state;
       saveData(); renderAttendance(); renderOverview();
     }
+
     function setRemark(classId, date, studentId, remark) {
+      if (!canRecordAttendance(classId, date)) { renderAttendance(); return; }
       const rec = ensureDayRecord(classId, date);
       if (!rec.status[studentId]) rec.status[studentId] = { state: "", remark: "" };
       rec.status[studentId].remark = remark;
       saveData();
     }
+
     function markAllPresent() {
       const classId = document.getElementById("attClassSelect").value;
       const date = document.getElementById("attDateInput").value || getTodayISO();
       const cls = appData.classes.find((c) => c.id === classId);
       if (!cls) return;
+      if (!canRecordAttendance(classId, date)) { renderAttendance(); return; }
       const rec = ensureDayRecord(classId, date);
       cls.students.forEach((s) => {
         if (!rec.status[s.id]) rec.status[s.id] = { state: "P", remark: "" };
@@ -1140,6 +1375,25 @@
       });
       saveData(); renderAttendance(); renderOverview(); showToast("All marked present");
     }
+
+    function toggleWeekendClass() {
+      const classId = document.getElementById("attClassSelect").value;
+      const date = document.getElementById("attDateInput").value || getTodayISO();
+      if (!classId) return;
+      const rec = ensureDayRecord(classId, date);
+      rec.weekendClass = !rec.weekendClass;
+      saveData(); renderAttendance(); renderOverview();
+      showToast(rec.weekendClass ? "Weekend class enabled" : "Weekend class turned off");
+    }
+
+    function setAttTerm(value) {
+      const date = document.getElementById("attDateInput").value || getTodayISO();
+      if (!appData.termByDate) appData.termByDate = {};
+      if (value) appData.termByDate[date] = Number(value);
+      else delete appData.termByDate[date];
+      saveData(); renderAttendance(); renderReports();
+    }
+
     function toggleHolidayDay() {
       const classId = document.getElementById("attClassSelect").value;
       const date = document.getElementById("attDateInput").value || getTodayISO();
@@ -1187,9 +1441,12 @@
       saveData(); refreshAllViews(); showToast("Class added");
     }
     function deleteClass(id) {
-      if (!confirm("Delete this class and its roster?")) return;
-      appData.classes = appData.classes.filter((c) => c.id !== id);
-      saveData(); refreshAllViews(); showToast("Class deleted");
+      const cls = appData.classes.find((c) => c.id === id);
+      if (!cls) return;
+      requireDoubleAuth("Delete class?", `This deletes "${cls.name}" and its roster.`, "Delete class", () => {
+        appData.classes = appData.classes.filter((c) => c.id !== id);
+        saveData(); refreshAllViews(); showToast("Class deleted");
+      });
     }
 
     function renderStudentRosterCard(title, emoji, list, headerBg, borderCls, classId) {
@@ -1259,14 +1516,19 @@
     function deleteStudent(classId, studentId) {
       const cls = appData.classes.find((c) => c.id === classId);
       if (!cls) return;
-      cls.students = cls.students.filter((s) => s.id !== studentId);
-      saveData(); refreshAllViews();
+      const stu = cls.students.find((s) => s.id === studentId);
+      if (!stu) return;
+      requireDoubleAuth("Remove student?", `"${stu.name}" will be removed from ${cls.name}.`, "Remove student", () => {
+        cls.students = cls.students.filter((s) => s.id !== studentId);
+        saveData(); refreshAllViews();
+      });
     }
 
     // CLASS RECORD TABS
     function formatCrTabLabel(cr) {
       const gs = [cr.grade, cr.section].filter(Boolean).join(" - ");
-      return gs ? `${gs} • ${cr.subject}` : cr.subject;
+      const base = gs ? `${gs} • ${cr.subject}` : cr.subject;
+      return cr.term ? `${base} • Term ${cr.term}` : base;
     }
 
     function openAddClassRecordForm() {
@@ -1277,9 +1539,10 @@
       const subject = document.getElementById("crNewSubject").value || SUBJECT_OPTIONS[0];
       const grade = document.getElementById("crNewGrade").value.trim();
       const section = document.getElementById("crNewSection").value.trim();
+      const term = Number(document.getElementById("crNewTerm").value) || null;
       const newTab = {
         id: "cr_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
-        subject, grade, section,
+        subject, grade, section, term,
         hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
         dates: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
         students: []
@@ -1288,10 +1551,19 @@
       activeCrId = newTab.id;
       document.getElementById("crNewGrade").value = "";
       document.getElementById("crNewSection").value = "";
+      document.getElementById("crNewTerm").value = "";
       document.getElementById("crNewClassBox").classList.add("hidden");
       saveData();
       renderClassRecord();
       showToast(`Created tab: ${formatCrTabLabel(newTab)}`);
+    }
+
+    function setCrTerm(value) {
+      const cr = getActiveCr();
+      if (!cr) return;
+      cr.term = Number(value) || null;
+      saveData(); renderClassRecord();
+      showToast(cr.term ? `Set to Term ${cr.term}` : "Term cleared");
     }
 
     function selectCrTab(id) {
@@ -1316,7 +1588,8 @@
           return ga - gb;
         }
         return collator.compare(a.section || "", b.section || "")
-          || collator.compare(a.subject || "", b.subject || "");
+          || collator.compare(a.subject || "", b.subject || "")
+          || (Number(a.term) || 9) - (Number(b.term) || 9);
       });
     }
 
@@ -1351,6 +1624,8 @@
       }
       const { boys, girls } = splitAndSortStudents(cr.students || []);
       banner.textContent = formatCrTabLabel(cr);
+      const termSel = document.getElementById("crTermSelect");
+      if (termSel) termSel.value = cr.term ? String(cr.term) : "";
       if (boysEl) boysEl.textContent = boys.length;
       if (girlsEl) girlsEl.textContent = girls.length;
       const tpl = eClassTemplates[cr.id];
@@ -1365,51 +1640,108 @@
     function deleteCurrentClassRecord() {
       const cr = getActiveCr();
       if (!cr) return;
-      if (!confirm(`Delete class tab "${formatCrTabLabel(cr)}" and all its recorded scores?`)) return;
-      appData.classRecordTabs = appData.classRecordTabs.filter((t) => t.id !== cr.id);
-      delete eClassTemplates[cr.id];
-      if (appData.classRecordTabs.length > 0) activeCrId = appData.classRecordTabs[0].id;
-      else {
-        const fresh = {
-          id: "cr_" + Date.now(), subject: SUBJECT_OPTIONS[0], grade: "", section: "",
-          hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
-          dates: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
-          students: []
-        };
-        appData.classRecordTabs.push(fresh);
-        activeCrId = fresh.id;
+      requireDoubleAuth(
+        "Delete this class record tab?",
+        `"${formatCrTabLabel(cr)}" with all its learners and scores will be permanently deleted.`,
+        "Delete tab",
+        () => {
+          appData.classRecordTabs = appData.classRecordTabs.filter((t) => t.id !== cr.id);
+          delete eClassTemplates[cr.id];
+          if (appData.classRecordTabs.length > 0) activeCrId = appData.classRecordTabs[0].id;
+          else {
+            const fresh = {
+              id: "cr_" + Date.now(), subject: SUBJECT_OPTIONS[0], grade: "", section: "",
+              hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+              dates: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+              students: []
+            };
+            appData.classRecordTabs.push(fresh);
+            activeCrId = fresh.id;
+          }
+          saveData();
+          renderClassRecord();
+          showToast(`Deleted "${formatCrTabLabel(cr)}"`);
+        }
+      );
+    }
+
+    // Double authentication for destructive actions:
+    // step 1 = acknowledge it cannot be undone, step 2 = re-enter the account password.
+    let dangerAction = null;
+
+    function requireDoubleAuth(title, detail, actionLabel, onConfirm) {
+      dangerAction = { onConfirm, actionLabel };
+      document.getElementById("dangerTitle").textContent = title;
+      document.getElementById("dangerDetail").textContent = detail;
+      document.getElementById("dangerAck").checked = false;
+      document.getElementById("dangerNextBtn").disabled = true;
+      document.getElementById("dangerStep1").classList.remove("hidden");
+      document.getElementById("dangerStep2").classList.add("hidden");
+      document.getElementById("dangerPassword").value = "";
+      document.getElementById("dangerError").classList.add("hidden");
+      const btn = document.getElementById("dangerConfirmBtn");
+      btn.disabled = false;
+      btn.textContent = actionLabel;
+      document.getElementById("dangerModal").classList.remove("hidden");
+    }
+
+    function closeDangerModal() {
+      dangerAction = null;
+      document.getElementById("dangerModal").classList.add("hidden");
+    }
+
+    function goDangerStep2() {
+      document.getElementById("dangerStep1").classList.add("hidden");
+      document.getElementById("dangerStep2").classList.remove("hidden");
+      document.getElementById("dangerPassword").focus();
+    }
+
+    function showDangerError(msg) {
+      const el = document.getElementById("dangerError");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+    }
+
+    async function confirmDangerAction() {
+      if (!dangerAction) return;
+      const user = auth.currentUser;
+      const password = document.getElementById("dangerPassword").value;
+      const btn = document.getElementById("dangerConfirmBtn");
+      if (!user || !user.email) { showDangerError("Sign in again to continue."); return; }
+      if (!password) { showDangerError("Enter your password."); return; }
+      btn.disabled = true;
+      btn.textContent = "Verifying...";
+      try {
+        await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email, password));
+      } catch (err) {
+        showDangerError(friendlyAuthError(err));
+        btn.disabled = false;
+        btn.textContent = dangerAction ? dangerAction.actionLabel : "Confirm";
+        return;
       }
-      saveData();
-      renderClassRecord();
-      showToast(`Deleted "${formatCrTabLabel(cr)}"`);
+      const action = dangerAction;
+      closeDangerModal();
+      action.onConfirm();
     }
 
     function openClearScoresModal() {
       const cr = getActiveCr();
       if (!cr) return;
-      document.getElementById("clearModalSubtitle").textContent =
-        `This will erase all WW, PT, and EX student scores for "${formatCrTabLabel(cr)}". Student names and HPS stay intact.`;
-      document.getElementById("clearAckCheck").checked = false;
-      document.getElementById("clearNextBtn").disabled = true;
-      document.getElementById("clearConfirmInput").value = "";
-      document.getElementById("clearConfirmBtn").disabled = true;
-      document.getElementById("clearStep1").classList.remove("hidden");
-      document.getElementById("clearStep2").classList.add("hidden");
-      document.getElementById("clearScoresModal").classList.remove("hidden");
+      requireDoubleAuth(
+        "Clear all scores?",
+        `This erases all WW, PT and EX scores for "${formatCrTabLabel(cr)}". Learner names stay.`,
+        "Clear scores",
+        () => executeClearScores()
+      );
     }
-    function goToClearStep2() {
-      document.getElementById("clearStep1").classList.add("hidden");
-      document.getElementById("clearStep2").classList.remove("hidden");
-      document.getElementById("clearConfirmInput").focus();
-    }
-    function closeClearScoresModal() {
-      document.getElementById("clearScoresModal").classList.add("hidden");
-    }
+
+
+
     function executeClearScores() {
       const cr = getActiveCr();
       if (!cr) return;
       cr.students.forEach((s) => { s.ww = ["", "", "", "", ""]; s.pt = ["", "", ""]; s.ex = ["", "", ""]; });
-      saveData(); closeClearScoresModal(); renderClassRecord();
+      saveData(); renderClassRecord();
       showToast(`All scores cleared for ${formatCrTabLabel(cr)}`);
     }
 
@@ -1688,9 +2020,14 @@
     function removeStudentFromRecord(studentId) {
       const cr = getActiveCr();
       if (!cr) return;
-      cr.students = cr.students.filter((s) => s.id !== studentId);
-      saveData(); renderClassRecord();
+      const stu = cr.students.find((s) => s.id === studentId);
+      if (!stu) return;
+      requireDoubleAuth("Remove learner?", `"${stu.name}" and their scores will be removed from this class record.`, "Remove learner", () => {
+        cr.students = cr.students.filter((s) => s.id !== studentId);
+        saveData(); renderClassRecord();
+      });
     }
+
     function updateCrHps(cat, idx, val) {
       const cr = getActiveCr();
       if (!cr) return;
@@ -1812,7 +2149,7 @@
       const { boys, girls } = splitAndSortStudents(cr.students);
       if (!cr.students.length) { showToast("No students to export"); return; }
       const tpl = eClassTemplates[cr.id];
-      const titleLabel = [cr.grade, cr.section, cr.subject].filter(Boolean).join("_").replace(/[\\/?*[\]:\s]+/g, "_");
+      const titleLabel = [cr.grade, cr.section, cr.subject, cr.term ? "Term" + cr.term : ""].filter(Boolean).join("_").replace(/[\\/?*[\]:\s]+/g, "_");
 
       if (tpl && tpl.wb && tpl.sheetName) {
         const ws = tpl.wb.Sheets[tpl.sheetName];
@@ -1856,12 +2193,14 @@
     }
 
     // REPORTS
-    function buildReportTable(title, emoji, list, headerBg, classId) {
+    function buildReportTable(title, emoji, list, headerBg, classId, term) {
       if (!list.length) return "";
       const rows = list.map((s, i) => {
         let P = 0, A = 0, L = 0, E = 0;
         Object.entries(appData.attendance).forEach(([key, rec]) => {
-          if (key.startsWith(classId + "_") && !rec.isHoliday && rec.status[s.id]) {
+          if (!key.startsWith(classId + "_") || rec.isHoliday) return;
+          if (term && getTermForDate(key.slice(classId.length + 1)) !== term) return;
+          if (rec.status[s.id]) {
             const st = rec.status[s.id].state;
             if (st === "P") P++; else if (st === "A") A++; else if (st === "L") L++; else if (st === "E") E++;
           }
@@ -1880,7 +2219,7 @@
       }).join("");
       return `
         <div class="rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
-          <div class="${headerBg} px-4 py-2 text-xs font-bold text-white flex items-center justify-between"><span>${emoji} ${title}</span><span>${list.length}</span></div>
+          <div class="${headerBg} px-4 py-2 text-xs font-bold text-white flex items-center justify-between"><span>${emoji ? emoji + " " : ""}${title}</span><span>${list.length}</span></div>
           <div class="overflow-x-auto">
             <table class="w-full text-left text-xs">
               <thead><tr class="bg-slate-50 border-b border-slate-100 text-slate-500"><th class="py-2 pl-4 pr-2 font-bold">Student</th><th class="py-2 px-2 text-center font-bold">P</th><th class="py-2 px-2 text-center font-bold">A</th><th class="py-2 px-2 text-center font-bold">L</th><th class="py-2 px-2 text-center font-bold">E</th><th class="py-2 pl-2 pr-4 text-right font-bold">Rate</th></tr></thead>
@@ -1889,28 +2228,34 @@
           </div>
         </div>`;
     }
+
     function renderReports() {
       const classId = document.getElementById("repClassSelect").value;
+      const term = Number(document.getElementById("repTermSelect").value) || null;
       const cls = appData.classes.find((c) => c.id === classId);
       const container = document.getElementById("reportsContainer");
       if (!cls || !cls.students.length) { container.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">No data yet.</p>`; return; }
       const { boys, girls } = splitAndSortStudents(cls.students);
+      const termLabel = term ? TERM_NAMES[term] : "All terms";
       container.innerHTML =
-        buildReportTable("Boys (A–Z)", "", boys, "bg-sky-500", classId) +
-        buildReportTable("Girls (A–Z)", "", girls, "bg-pink-500", classId);
+        `<p class="text-xs font-bold text-indigo-700">Showing: ${termLabel}</p>` +
+        buildReportTable("Boys (A–Z)", "", boys, "bg-sky-500", classId, term) +
+        buildReportTable("Girls (A–Z)", "", girls, "bg-pink-500", classId, term);
     }
 
     function exportCSV() {
-      let csv = "Class,Date,Group,Student,Status,Remark,HolidayNote\n";
+      let csv = "Class,Date,Term,Group,Student,Status,Remark,HolidayNote\n";
       appData.classes.forEach((cls) => {
         const { boys, girls } = splitAndSortStudents(cls.students);
         Object.entries(appData.attendance).forEach(([key, rec]) => {
           if (!key.startsWith(cls.id + "_")) return;
           const date = key.slice(cls.id.length + 1);
-          if (rec.isHoliday) csv += `"${cls.name}","${date}","ALL","ALL","HOLIDAY","","${rec.holidayNote || ""}"\n`;
+          const t = getTermForDate(date);
+          const term = t ? TERM_NAMES[t] : "";
+          if (rec.isHoliday) csv += `"${cls.name}","${date}","${term}","ALL","ALL","HOLIDAY","","${rec.holidayNote || ""}"\n`;
           else [...boys, ...girls].forEach((s) => {
             const st = rec.status[s.id] || { state: "", remark: "" };
-            csv += `"${cls.name}","${date}","${s.gender === "F" ? "Girls" : "Boys"}","${s.name}","${st.state}","${(st.remark || "").replace(/"/g, '""')}",""\n`;
+            csv += `"${cls.name}","${date}","${term}","${s.gender === "F" ? "Girls" : "Boys"}","${s.name}","${st.state}","${(st.remark || "").replace(/"/g, '""')}",""\n`;
           });
         });
       });
@@ -1919,6 +2264,7 @@
       a.download = `attendance_export_${getTodayISO()}.csv`;
       a.click();
     }
+
     function downloadBackup() {
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" }));
@@ -1927,15 +2273,24 @@
     }
     function restoreBackup(e) {
       const file = e.target.files[0];
+      e.target.value = "";
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try { appData = normalizeData(JSON.parse(reader.result)); saveData(); refreshAllViews(); showToast("Backup restored"); }
-        catch (err) { showToast("Invalid JSON file"); }
-      };
-      reader.readAsText(file);
+      requireDoubleAuth(
+        "Restore backup?",
+        `All current data will be replaced with "${file.name}".`,
+        "Restore backup",
+        () => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try { appData = normalizeData(JSON.parse(reader.result)); saveData(); refreshAllViews(); showToast("Backup restored"); }
+            catch (err) { showToast("Invalid JSON file"); }
+          };
+          reader.readAsText(file);
+        }
+      );
     }
 
+    spawnParticles("overviewParticles", "particle-dark", 16);
     document.getElementById("attDateInput").value = getTodayISO();
   </script>
 </body>
