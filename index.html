@@ -18,6 +18,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- SheetJS for real Excel (.xlsx) Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
   <!-- Firebase v10 Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -78,6 +81,23 @@
       background: rgba(255, 255, 255, 0.25);
       pointer-events: none;
       animation: riseParticle linear infinite;
+    }
+
+    .score-input {
+      width: 44px;
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    .score-input:focus {
+      outline: none;
+      border-color: #6366f1;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
     }
   </style>
 </head>
@@ -156,13 +176,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. MAIN APPLICATION SHELL (COLORFUL & EASY TO NAVIGATE)               -->
+  <!-- 3. MAIN APPLICATION SHELL                                             -->
   <!-- ===================================================================== -->
   <div id="appShell" class="hidden min-h-screen app-pad-bottom">
 
     <!-- Gradient Top Header -->
     <header class="sticky top-0 z-30 safe-top bg-gradient-to-r from-indigo-600 via-violet-600 to-blue-600 text-white shadow-md">
-      <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 gap-3">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 gap-3">
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="icon-512.png" alt="" class="h-9 w-9 rounded-xl shadow-md ring-2 ring-white/30 shrink-0" onerror="this.style.display='none'" />
           <div class="truncate">
@@ -184,7 +204,7 @@
     </header>
 
     <!-- Main Container -->
-    <main class="mx-auto max-w-5xl px-4 py-5 space-y-5">
+    <main class="mx-auto max-w-6xl px-4 py-5 space-y-5">
 
       <!-- OVERVIEW TAB -->
       <section id="tab-overview" class="tab-panel space-y-5">
@@ -325,6 +345,64 @@
         <div id="studentsList" class="grid gap-4 md:grid-cols-2"></div>
       </section>
 
+      <!-- ===================================================================== -->
+      <!-- CLASS RECORD TAB (NEW)                                                -->
+      <!-- ===================================================================== -->
+      <section id="tab-record" class="tab-panel hidden space-y-4">
+        <div class="rounded-3xl border border-indigo-100 bg-white/95 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Class Record</h3>
+              <p class="text-xs text-slate-500">5 Written Works • 3 Performance Tasks • 3 Examinations</p>
+            </div>
+            <button onclick="exportClassRecordExcel()" class="rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-95 active:scale-95 transition">
+              Export to Excel (.xlsx)
+            </button>
+          </div>
+
+          <!-- Subject Selection & Custom Subject -->
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Select Subject</label>
+              <select id="crSubjectSelect" onchange="renderClassRecord()" class="w-full rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm font-semibold text-slate-800 focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase tracking-wider text-indigo-600 mb-1">Add Custom Subject</label>
+              <div class="flex gap-2">
+                <input id="crNewSubjectInput" type="text" placeholder="e.g., Grade 6 Mathematics" class="flex-1 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+                <button onclick="addCustomSubject()" class="rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700 shrink-0">Add</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Import from Attendance OR Manual Add -->
+          <div class="grid gap-3 md:grid-cols-2 pt-3 border-t border-slate-100">
+            <div class="rounded-2xl bg-indigo-50/60 border border-indigo-100 p-3 space-y-2">
+              <p class="text-xs font-bold text-indigo-900">Import from Attendance Checker</p>
+              <div class="flex gap-2">
+                <select id="crImportClassSelect" class="flex-1 rounded-xl border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 focus:outline-none"></select>
+                <button onclick="importStudentsToRecord()" class="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-indigo-700 shrink-0">Import</button>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-3 space-y-2">
+              <p class="text-xs font-bold text-slate-800">Add Student Manually</p>
+              <div class="flex gap-2">
+                <input id="crManualName" type="text" placeholder="Last Name, First Name" onkeydown="if(event.key==='Enter') addManualStudentToRecord()" class="flex-1 min-w-[120px] rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+                <select id="crManualGender" class="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700">
+                  <option value="M">Boy</option>
+                  <option value="F">Girl</option>
+                </select>
+                <button onclick="addManualStudentToRecord()" class="rounded-xl bg-violet-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-violet-700 shrink-0">Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Score Sheet Table -->
+        <div id="crTableContainer" class="rounded-3xl border border-indigo-100 bg-white/95 shadow-sm overflow-hidden"></div>
+      </section>
+
       <!-- REPORTS TAB -->
       <section id="tab-reports" class="tab-panel hidden space-y-4">
         <div class="rounded-3xl border border-indigo-100 bg-white/95 p-5 shadow-sm flex flex-wrap items-center justify-between gap-3">
@@ -355,27 +433,31 @@
 
     </main>
 
-    <!-- Floating Bottom Navigation Bar -->
-    <nav class="safe-bottom fixed bottom-2 left-3 right-3 z-30 mx-auto max-w-3xl rounded-2xl border border-white/60 bg-white/90 backdrop-blur-xl shadow-xl shadow-indigo-900/10">
-      <div class="grid grid-cols-5 p-1">
-        <button data-tab="overview" onclick="switchTab('overview')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-bold bg-indigo-600 text-white shadow-sm transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+    <!-- Floating Bottom Navigation Bar (6 Tabs) -->
+    <nav class="safe-bottom fixed bottom-2 left-2 right-2 z-30 mx-auto max-w-4xl rounded-2xl border border-white/60 bg-white/90 backdrop-blur-xl shadow-xl shadow-indigo-900/10">
+      <div class="grid grid-cols-6 p-1 gap-0.5">
+        <button data-tab="overview" onclick="switchTab('overview')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[9px] sm:text-[10px] font-bold bg-indigo-600 text-white shadow-sm transition">
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
           <span>Overview</span>
         </button>
-        <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[9px] sm:text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
           <span>Attendance</span>
         </button>
-        <button data-tab="classes" onclick="switchTab('classes')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+        <button data-tab="classes" onclick="switchTab('classes')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[9px] sm:text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
           <span>Classes</span>
         </button>
-        <button data-tab="students" onclick="switchTab('students')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+        <button data-tab="students" onclick="switchTab('students')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[9px] sm:text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
           <span>Students</span>
         </button>
-        <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
-          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        <button data-tab="record" onclick="switchTab('record')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[9px] sm:text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="truncate">Class Rec</span>
+        </button>
+        <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn flex flex-col items-center gap-0.5 rounded-xl py-2 text-[9px] sm:text-[10px] font-semibold text-slate-500 hover:text-indigo-600 transition">
+          <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
           <span>Reports</span>
         </button>
       </div>
@@ -425,6 +507,11 @@
     // STATE & STORAGE
     // =========================================================================
     const STORAGE_KEY = "attendance_checker_data_v3";
+    const DEFAULT_SUBJECTS = [
+      "Mathematics", "Science", "English", "Filipino",
+      "GMRC / EsP", "MAPEH", "Araling Panlipunan", "TLE", "Computer"
+    ];
+
     let authMode = "signin";
     let unsubscribeSnapshot = null;
     let syncTimer = null;
@@ -448,6 +535,8 @@
         }
       ],
       attendance: {},
+      subjects: [...DEFAULT_SUBJECTS],
+      classRecords: {}, // { [subject]: { hps: { ww: [5], pt: [3], ex: [3] }, students: [{ id, name, gender, ww: [5], pt: [3], ex: [3] }] } }
       updatedAt: 0
     };
 
@@ -463,7 +552,22 @@
         sortStudents(c);
       });
       if (!data.attendance) data.attendance = {};
+      if (!Array.isArray(data.subjects) || !data.subjects.length) data.subjects = [...DEFAULT_SUBJECTS];
+      if (!data.classRecords) data.classRecords = {};
       return data;
+    }
+
+    function ensureClassRecord(subject) {
+      if (!appData.classRecords[subject]) {
+        appData.classRecords[subject] = {
+          hps: { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] },
+          students: []
+        };
+      }
+      const cr = appData.classRecords[subject];
+      if (!cr.hps) cr.hps = { ww: ["", "", "", "", ""], pt: ["", "", ""], ex: ["", "", ""] };
+      if (!Array.isArray(cr.students)) cr.students = [];
+      return cr;
     }
 
     function sortStudents(cls) {
@@ -754,12 +858,20 @@
     }
 
     function syncClassSelects() {
-      ["attClassSelect", "stuClassSelect", "repClassSelect"].forEach((id) => {
+      ["attClassSelect", "stuClassSelect", "repClassSelect", "crImportClassSelect"].forEach((id) => {
         const sel = document.getElementById(id);
+        if (!sel) return;
         const prev = sel.value;
         sel.innerHTML = appData.classes.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
         if (prev && appData.classes.some((c) => c.id === prev)) sel.value = prev;
       });
+
+      const subSel = document.getElementById("crSubjectSelect");
+      if (subSel) {
+        const prevSub = subSel.value;
+        subSel.innerHTML = appData.subjects.map((sub) => `<option value="${escapeHtml(sub)}">${escapeHtml(sub)}</option>`).join("");
+        if (prevSub && appData.subjects.includes(prevSub)) subSel.value = prevSub;
+      }
     }
 
     function escapeHtml(str) {
@@ -783,6 +895,7 @@
       renderAttendance();
       renderClasses();
       renderStudents();
+      renderClassRecord();
       renderReports();
     }
 
@@ -1100,6 +1213,258 @@
       refreshAllViews();
     }
 
+    // =========================================================================
+    // CLASS RECORD FUNCTIONS
+    // =========================================================================
+    function addCustomSubject() {
+      const inp = document.getElementById("crNewSubjectInput");
+      const name = inp.value.trim();
+      if (!name) return;
+      if (!appData.subjects.includes(name)) {
+        appData.subjects.push(name);
+      }
+      inp.value = "";
+      syncClassSelects();
+      document.getElementById("crSubjectSelect").value = name;
+      saveData();
+      renderClassRecord();
+      showToast(`Subject "${name}" selected`);
+    }
+
+    function importStudentsToRecord() {
+      const subject = document.getElementById("crSubjectSelect").value;
+      const classId = document.getElementById("crImportClassSelect").value;
+      const cls = appData.classes.find((c) => c.id === classId);
+      if (!subject || !cls) return;
+      const cr = ensureClassRecord(subject);
+      let added = 0;
+      cls.students.forEach((s) => {
+        const exists = cr.students.some((rs) => rs.name.toLowerCase() === s.name.toLowerCase());
+        if (!exists) {
+          cr.students.push({
+            id: "crs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            name: s.name,
+            gender: s.gender || "M",
+            ww: ["", "", "", "", ""],
+            pt: ["", "", ""],
+            ex: ["", "", ""]
+          });
+          added++;
+        }
+      });
+      saveData();
+      renderClassRecord();
+      showToast(added ? `Imported ${added} student${added === 1 ? "" : "s"}` : "All students already in record");
+    }
+
+    function addManualStudentToRecord() {
+      const subject = document.getElementById("crSubjectSelect").value;
+      const nameEl = document.getElementById("crManualName");
+      const gender = document.getElementById("crManualGender").value || "M";
+      const name = nameEl.value.trim();
+      if (!subject || !name) return;
+      const cr = ensureClassRecord(subject);
+      cr.students.push({
+        id: "crs_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        name,
+        gender,
+        ww: ["", "", "", "", ""],
+        pt: ["", "", ""],
+        ex: ["", "", ""]
+      });
+      nameEl.value = "";
+      saveData();
+      renderClassRecord();
+      showToast(`Added ${name}`);
+    }
+
+    function removeStudentFromRecord(subject, studentId) {
+      const cr = ensureClassRecord(subject);
+      cr.students = cr.students.filter((s) => s.id !== studentId);
+      saveData();
+      renderClassRecord();
+    }
+
+    function updateCrHps(subject, cat, idx, val) {
+      const cr = ensureClassRecord(subject);
+      cr.hps[cat][idx] = val === "" ? "" : Number(val);
+      saveData();
+      updateCrTotalCells(subject);
+    }
+
+    function updateCrScore(subject, studentId, cat, idx, val) {
+      const cr = ensureClassRecord(subject);
+      const stu = cr.students.find((s) => s.id === studentId);
+      if (!stu) return;
+      stu[cat][idx] = val === "" ? "" : Number(val);
+      saveData();
+      updateCrTotalCells(subject);
+    }
+
+    function sumArr(arr) {
+      return (arr || []).reduce((acc, v) => acc + (v === "" || v == null || isNaN(v) ? 0 : Number(v)), 0);
+    }
+
+    function updateCrTotalCells(subject) {
+      const cr = ensureClassRecord(subject);
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt("hps-ww-tot", sumArr(cr.hps.ww));
+      setTxt("hps-pt-tot", sumArr(cr.hps.pt));
+      setTxt("hps-ex-tot", sumArr(cr.hps.ex));
+      cr.students.forEach((s) => {
+        setTxt(`tot-ww-${s.id}`, sumArr(s.ww));
+        setTxt(`tot-pt-${s.id}`, sumArr(s.pt));
+        setTxt(`tot-ex-${s.id}`, sumArr(s.ex));
+      });
+    }
+
+    function renderClassRecord() {
+      const subSel = document.getElementById("crSubjectSelect");
+      const container = document.getElementById("crTableContainer");
+      if (!subSel || !container) return;
+      const subject = subSel.value;
+      if (!subject) {
+        container.innerHTML = `<p class="p-8 text-center text-xs text-slate-400">Select or add a subject first.</p>`;
+        return;
+      }
+
+      const cr = ensureClassRecord(subject);
+      const { boys, girls } = splitAndSortStudents(cr.students);
+      const escSub = escapeHtml(subject).replace(/'/g, "\\'");
+
+      if (!cr.students.length) {
+        container.innerHTML = `<p class="p-10 text-center text-xs text-slate-400">No students in <strong>${escapeHtml(subject)}</strong> yet. Use <strong>Import</strong> or <strong>Add Student Manually</strong> above.</p>`;
+        return;
+      }
+
+      const renderRows = (list, startNum) => list.map((s, i) => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="sticky left-0 bg-white z-10 py-2 pl-3 pr-2 font-medium text-slate-800 whitespace-nowrap border-r border-slate-100">
+            <div class="flex items-center justify-between gap-2">
+              <span>${startNum + i}. ${escapeHtml(s.name)}</span>
+              <button onclick="removeStudentFromRecord('${escSub}','${s.id}')" class="text-[10px] font-bold text-rose-400 hover:text-rose-600" title="Remove">✕</button>
+            </div>
+          </td>
+          ${[0,1,2,3,4].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.ww[idx] ?? ""}" oninput="updateCrScore('${escSub}','${s.id}','ww',${idx},this.value)" /></td>`).join("")}
+          <td id="tot-ww-${s.id}" class="px-2 py-1.5 text-center font-bold text-indigo-700 bg-indigo-50/40">${sumArr(s.ww)}</td>
+          ${[0,1,2].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.pt[idx] ?? ""}" oninput="updateCrScore('${escSub}','${s.id}','pt',${idx},this.value)" /></td>`).join("")}
+          <td id="tot-pt-${s.id}" class="px-2 py-1.5 text-center font-bold text-violet-700 bg-violet-50/40">${sumArr(s.pt)}</td>
+          ${[0,1,2].map((idx) => `<td class="px-1 py-1.5 text-center"><input type="number" step="any" class="score-input" value="${s.ex[idx] ?? ""}" oninput="updateCrScore('${escSub}','${s.id}','ex',${idx},this.value)" /></td>`).join("")}
+          <td id="tot-ex-${s.id}" class="px-2 py-1.5 text-center font-bold text-fuchsia-700 bg-fuchsia-50/40">${sumArr(s.ex)}</td>
+        </tr>`).join("");
+
+      container.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="text-white text-[11px]">
+                <th rowspan="2" class="sticky left-0 z-20 bg-slate-800 px-3 py-2 font-bold border-r border-slate-700 min-w-[200px]">Learner's Name</th>
+                <th colspan="6" class="bg-indigo-600 px-2 py-1.5 text-center font-bold border-r border-indigo-500">Written Works (WW)</th>
+                <th colspan="4" class="bg-violet-600 px-2 py-1.5 text-center font-bold border-r border-violet-500">Performance Tasks (PT)</th>
+                <th colspan="4" class="bg-fuchsia-600 px-2 py-1.5 text-center font-bold">Examinations (EX)</th>
+              </tr>
+              <tr class="bg-slate-100 text-slate-600 text-[10px] border-b border-slate-200">
+                <th class="px-1 py-1.5 text-center font-bold">1</th>
+                <th class="px-1 py-1.5 text-center font-bold">2</th>
+                <th class="px-1 py-1.5 text-center font-bold">3</th>
+                <th class="px-1 py-1.5 text-center font-bold">4</th>
+                <th class="px-1 py-1.5 text-center font-bold">5</th>
+                <th class="px-2 py-1.5 text-center font-bold bg-indigo-50 text-indigo-700">Total</th>
+                <th class="px-1 py-1.5 text-center font-bold">1</th>
+                <th class="px-1 py-1.5 text-center font-bold">2</th>
+                <th class="px-1 py-1.5 text-center font-bold">3</th>
+                <th class="px-2 py-1.5 text-center font-bold bg-violet-50 text-violet-700">Total</th>
+                <th class="px-1 py-1.5 text-center font-bold">1</th>
+                <th class="px-1 py-1.5 text-center font-bold">2</th>
+                <th class="px-1 py-1.5 text-center font-bold">3</th>
+                <th class="px-2 py-1.5 text-center font-bold bg-fuchsia-50 text-fuchsia-700">Total</th>
+              </tr>
+              <tr class="bg-amber-50/80 border-b border-amber-200 text-[11px]">
+                <td class="sticky left-0 z-10 bg-amber-50 px-3 py-1.5 font-bold text-amber-900 border-r border-amber-200">Highest Possible Score</td>
+                ${[0,1,2,3,4].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.ww[idx] ?? ""}" oninput="updateCrHps('${escSub}','ww',${idx},this.value)" /></td>`).join("")}
+                <td id="hps-ww-tot" class="px-2 py-1 text-center font-extrabold text-indigo-800">${sumArr(cr.hps.ww)}</td>
+                ${[0,1,2].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.pt[idx] ?? ""}" oninput="updateCrHps('${escSub}','pt',${idx},this.value)" /></td>`).join("")}
+                <td id="hps-pt-tot" class="px-2 py-1 text-center font-extrabold text-violet-800">${sumArr(cr.hps.pt)}</td>
+                ${[0,1,2].map((idx) => `<td class="px-1 py-1 text-center"><input type="number" step="any" class="score-input" value="${cr.hps.ex[idx] ?? ""}" oninput="updateCrHps('${escSub}','ex',${idx},this.value)" /></td>`).join("")}
+                <td id="hps-ex-tot" class="px-2 py-1 text-center font-extrabold text-fuchsia-800">${sumArr(cr.hps.ex)}</td>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              ${boys.length ? `<tr class="bg-sky-100/80"><td colspan="15" class="px-3 py-1.5 font-bold text-sky-900 text-[11px]">👦 BOYS (${boys.length})</td></tr>${renderRows(boys, 1)}` : ""}
+              ${girls.length ? `<tr class="bg-pink-100/80"><td colspan="15" class="px-3 py-1.5 font-bold text-pink-900 text-[11px]">👧 GIRLS (${girls.length})</td></tr>${renderRows(girls, 1)}` : ""}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function exportClassRecordExcel() {
+      const subject = document.getElementById("crSubjectSelect").value;
+      if (!subject) return;
+      const cr = ensureClassRecord(subject);
+      const { boys, girls } = splitAndSortStudents(cr.students);
+
+      if (!cr.students.length) {
+        showToast("No students to export");
+        return;
+      }
+
+      const rows = [
+        [`CLASS RECORD - ${subject.toUpperCase()}`],
+        [
+          "Group", "No.", "Learner's Name",
+          "WW1", "WW2", "WW3", "WW4", "WW5", "WW Total",
+          "PT1", "PT2", "PT3", "PT Total",
+          "EX1", "EX2", "EX3", "EX Total"
+        ],
+        [
+          "", "", "HIGHEST POSSIBLE SCORE",
+          ...cr.hps.ww.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.ww),
+          ...cr.hps.pt.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.pt),
+          ...cr.hps.ex.map((v) => v === "" ? "" : Number(v)), sumArr(cr.hps.ex)
+        ]
+      ];
+
+      if (boys.length) {
+        rows.push(["BOYS"]);
+        boys.forEach((s, i) => {
+          rows.push([
+            "Boy", i + 1, s.name,
+            ...s.ww.map((v) => v === "" ? "" : Number(v)), sumArr(s.ww),
+            ...s.pt.map((v) => v === "" ? "" : Number(v)), sumArr(s.pt),
+            ...s.ex.map((v) => v === "" ? "" : Number(v)), sumArr(s.ex)
+          ]);
+        });
+      }
+
+      if (girls.length) {
+        rows.push(["GIRLS"]);
+        girls.forEach((s, i) => {
+          rows.push([
+            "Girl", i + 1, s.name,
+            ...s.ww.map((v) => v === "" ? "" : Number(v)), sumArr(s.ww),
+            ...s.pt.map((v) => v === "" ? "" : Number(v)), sumArr(s.pt),
+            ...s.ex.map((v) => v === "" ? "" : Number(v)), sumArr(s.ex)
+          ]);
+        });
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws["!cols"] = [
+        { wch: 8 }, { wch: 5 }, { wch: 30 },
+        { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 10 },
+        { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 10 },
+        { wch: 6 }, { wch: 6 }, { wch: 6 }, { wch: 10 }
+      ];
+      const wb = XLSX.utils.book_new();
+      const safeSheet = subject.replace(/[\\/?*[\]:]/g, "").slice(0, 31) || "Class Record";
+      XLSX.utils.book_append_sheet(wb, ws, safeSheet);
+      XLSX.writeFile(wb, `Class_Record_${safeSheet.replace(/\s+/g, "_")}_${getTodayISO()}.xlsx`);
+      showToast("Excel file exported");
+    }
+
+    // =========================================================================
+    // REPORTS
+    // =========================================================================
     function buildReportTable(title, emoji, list, headerBg, classId) {
       if (!list.length) return "";
       const rows = list.map((s, i) => {
