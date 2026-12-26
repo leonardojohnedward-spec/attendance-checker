@@ -12,7 +12,7 @@
   <meta name="theme-color" content="#4f46e5" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Attendance" />
 
   <!-- Tailwind CSS -->
@@ -28,286 +28,306 @@
       --sat: env(safe-area-inset-top, 0px);
       --sab: env(safe-area-inset-bottom, 0px);
     }
-    body {
-      padding-top: var(--sat);
-      padding-bottom: calc(4.75rem + var(--sab));
+    html, body {
+      height: 100%;
+      background-color: #fafafa;
       -webkit-tap-highlight-color: transparent;
-      background-color: #f8fafc;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     }
-    .bottom-nav {
-      padding-bottom: var(--sab);
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
+    .safe-top { padding-top: var(--sat); }
+    .safe-bottom { padding-bottom: var(--sab); }
+    .app-pad-bottom { padding-bottom: calc(4.75rem + var(--sab)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-zinc-900 antialiased">
 
-  <!-- LOGIN / SIGN UP OVERLAY -->
-  <div id="authOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/95 backdrop-blur-sm p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-white p-7 shadow-2xl">
-      <div class="text-center">
-        <img src="icon-512.png" alt="Attendance Checker" class="mx-auto mb-3 h-16 w-16 rounded-2xl shadow-md" onerror="this.style.display='none'" />
-        <h1 class="text-2xl font-bold text-slate-900">Attendance Checker</h1>
-        <p id="authSubtitle" class="mt-1 text-xs text-slate-500">Sign in to sync your classes across devices</p>
+  <!-- ===================================================================== -->
+  <!-- 1. INITIAL LOADING SCREEN                                             -->
+  <!-- ===================================================================== -->
+  <div id="bootView" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#fafafa]">
+    <img src="icon-512.png" alt="" class="h-12 w-12 rounded-2xl shadow-sm" onerror="this.style.display='none'" />
+    <p class="mt-3 text-xs font-medium text-zinc-400">Loading...</p>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 2. SEPARATE LOGIN / SIGN UP INTERFACE                                 -->
+  <!-- ===================================================================== -->
+  <div id="authView" class="hidden min-h-screen flex flex-col items-center justify-center bg-[#fafafa] px-4 py-10 safe-top safe-bottom">
+    <div class="w-full max-w-[360px]">
+      <div class="flex flex-col items-center text-center">
+        <img src="icon-512.png" alt="Attendance Checker" class="h-14 w-14 rounded-2xl shadow-sm mb-4" onerror="this.style.display='none'" />
+        <h1 class="text-xl font-semibold tracking-tight text-zinc-900">Attendance Checker</h1>
+        <p id="authSubtitle" class="mt-1 text-sm text-zinc-500">Sign in to access your classes</p>
       </div>
 
-      <!-- Mode Toggle -->
-      <div class="mt-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
-        <button id="modeSignInBtn" type="button" onclick="setAuthMode('signin')" class="rounded-lg bg-white py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition">Sign In</button>
-        <button id="modeSignUpBtn" type="button" onclick="setAuthMode('signup')" class="rounded-lg py-1.5 text-xs font-semibold text-slate-500 transition">Create Account</button>
+      <div class="mt-7 rounded-2xl border border-zinc-200/80 bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.03)]">
+        <div class="grid grid-cols-2 rounded-xl bg-zinc-100 p-1 mb-5">
+          <button id="modeSignInBtn" type="button" onclick="setAuthMode('signin')" class="rounded-lg bg-white py-1.5 text-xs font-semibold text-zinc-900 shadow-sm transition">Sign In</button>
+          <button id="modeSignUpBtn" type="button" onclick="setAuthMode('signup')" class="rounded-lg py-1.5 text-xs font-medium text-zinc-500 transition">Create Account</button>
+        </div>
+
+        <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium text-zinc-600 mb-1.5">Email</label>
+            <input id="authEmail" type="email" required autocomplete="email" placeholder="you@gmail.com"
+              class="w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white focus:outline-none transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-zinc-600 mb-1.5">Password</label>
+            <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters"
+              class="w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white focus:outline-none transition" />
+          </div>
+          <div id="confirmPasswordWrap" class="hidden">
+            <label class="block text-xs font-medium text-zinc-600 mb-1.5">Confirm Password</label>
+            <input id="authConfirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter password"
+              class="w-full rounded-xl border border-zinc-200 bg-zinc-50/60 px-3.5 py-2.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-indigo-500 focus:bg-white focus:outline-none transition" />
+          </div>
+
+          <button id="authSubmitBtn" type="submit"
+            class="mt-1 w-full rounded-xl bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 active:scale-[0.99] transition">
+            Sign In
+          </button>
+        </form>
+
+        <div class="mt-4 flex items-center justify-center">
+          <button id="forgotPassBtn" type="button" onclick="handleForgotPassword()" class="text-xs font-medium text-zinc-500 hover:text-zinc-800 transition">
+            Forgot password?
+          </button>
+        </div>
+
+        <p id="authError" class="mt-4 hidden rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-600 break-words"></p>
+        <p id="authSuccess" class="mt-4 hidden rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 break-words"></p>
       </div>
 
-      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="mt-4 space-y-3">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Email</label>
-          <input id="authEmail" type="email" required autocomplete="email" placeholder="you@gmail.com" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
-          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
-        </div>
-        <div id="confirmPasswordWrap" class="hidden">
-          <label class="block text-xs font-semibold text-slate-600 mb-1">Confirm Password</label>
-          <input id="authConfirmPassword" type="password" minlength="6" autocomplete="new-password" placeholder="Re-enter password" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-indigo-500 focus:outline-none" />
-        </div>
-
-        <button id="authSubmitBtn" type="submit" class="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 active:scale-[0.98] transition">
-          Sign In
-        </button>
-      </form>
-
-      <div class="mt-3 flex items-center justify-between text-xs">
-        <button id="forgotPassBtn" type="button" onclick="handleForgotPassword()" class="font-medium text-indigo-600 hover:underline">Forgot password?</button>
-      </div>
-
-      <p id="authError" class="mt-3 hidden rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-600 break-words"></p>
-      <p id="authSuccess" class="mt-3 hidden rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-700 break-words"></p>
+      <p class="mt-6 text-center text-[11px] text-zinc-400">Encrypted cloud sync powered by Firebase</p>
     </div>
   </div>
 
-  <!-- TOP HEADER -->
-  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
-    <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img src="icon-512.png" alt="" class="h-8 w-8 rounded-lg shadow-sm shrink-0" onerror="this.style.display='none'" />
-        <div class="truncate">
-          <h1 class="text-base font-bold text-slate-900 leading-tight truncate">Attendance Checker</h1>
-          <p id="headerSubtitle" class="text-[11px] text-slate-500 truncate">Ready</p>
-        </div>
-      </div>
+  <!-- ===================================================================== -->
+  <!-- 3. MAIN APPLICATION SHELL (MINIMALIST)                                -->
+  <!-- ===================================================================== -->
+  <div id="appShell" class="hidden min-h-screen app-pad-bottom">
 
-      <div class="flex items-center gap-2 shrink-0">
-        <!-- Cloud Sync Status Pill -->
-        <div id="syncPill" class="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-600" title="Cloud sync status">
-          <span id="syncDot" class="h-2 w-2 rounded-full bg-slate-400"></span>
-          <span id="syncText">Offline</span>
-        </div>
-
-        <!-- Sign Out Button -->
-        <button id="signOutBtn" onclick="signOutUser()" class="hidden rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-200 active:scale-95 transition">
-          Sign Out
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- MAIN CONTENT -->
-  <main class="mx-auto max-w-5xl p-4 space-y-4">
-
-    <!-- OVERVIEW TAB -->
-    <section id="tab-overview" class="tab-panel space-y-4">
-      <div class="rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 p-5 text-white shadow-sm">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p class="text-xs uppercase tracking-wider text-indigo-100 font-semibold">Today's Snapshot</p>
-            <h2 id="overviewDateLabel" class="mt-1 text-xl font-bold">--</h2>
+    <!-- Minimal Header -->
+    <header class="sticky top-0 z-30 safe-top border-b border-zinc-200/70 bg-white/85 backdrop-blur-md">
+      <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3 gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <img src="icon-512.png" alt="" class="h-7 w-7 rounded-lg shrink-0" onerror="this.style.display='none'" />
+          <div class="truncate">
+            <h1 class="text-sm font-semibold tracking-tight text-zinc-900 leading-tight truncate">Attendance</h1>
+            <p id="headerSubtitle" class="text-[11px] text-zinc-400 truncate"></p>
           </div>
-          <button onclick="switchTab('attendance')" class="rounded-xl bg-white/15 px-4 py-2 text-sm font-semibold hover:bg-white/25 transition">
-            Take Attendance →
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="syncPill" class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-[11px] font-medium text-zinc-600">
+            <span id="syncDot" class="h-1.5 w-1.5 rounded-full bg-zinc-400"></span>
+            <span id="syncText">Offline</span>
+          </div>
+          <button onclick="signOutUser()" class="rounded-full border border-zinc-200 bg-white px-2.5 py-1 text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 active:scale-95 transition">
+            Sign out
           </button>
         </div>
-        <div class="mt-5 grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="rounded-xl bg-white/15 p-3">
-            <p class="text-xs text-indigo-100">Present</p>
-            <p id="statPresent" class="mt-1 text-2xl font-bold">0</p>
-          </div>
-          <div class="rounded-xl bg-white/15 p-3">
-            <p class="text-xs text-indigo-100">Absent</p>
-            <p id="statAbsent" class="mt-1 text-2xl font-bold">0</p>
-          </div>
-          <div class="rounded-xl bg-white/15 p-3">
-            <p class="text-xs text-indigo-100">Late</p>
-            <p id="statLate" class="mt-1 text-2xl font-bold">0</p>
-          </div>
-          <div class="rounded-xl bg-white/15 p-3">
-            <p class="text-xs text-indigo-100">Excused</p>
-            <p id="statExcused" class="mt-1 text-2xl font-bold">0</p>
-          </div>
-        </div>
       </div>
+    </header>
 
-      <div class="grid gap-4 sm:grid-cols-2">
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900">Your Classes</h3>
-          <p id="overviewClassSummary" class="mt-1 text-xs text-slate-500">0 classes • 0 students</p>
-          <div id="overviewClassList" class="mt-3 space-y-2"></div>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 class="text-sm font-bold text-slate-900">Quick Actions</h3>
-          <div class="mt-3 grid grid-cols-2 gap-2">
-            <button onclick="switchTab('classes')" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">+ Add Class</button>
-            <button onclick="switchTab('students')" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">+ Add Student</button>
-            <button onclick="switchTab('reports')" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">View Reports</button>
-            <button onclick="exportCSV()" class="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition">Export CSV</button>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- Main Container -->
+    <main class="mx-auto max-w-4xl px-4 py-5 space-y-5">
 
-    <!-- ATTENDANCE TAB -->
-    <section id="tab-attendance" class="tab-panel hidden space-y-4">
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-        <div class="grid gap-3 sm:grid-cols-2">
+      <!-- OVERVIEW TAB -->
+      <section id="tab-overview" class="tab-panel space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Class</label>
-            <select id="attClassSelect" onchange="renderAttendance()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"></select>
+            <p class="text-[11px] font-medium uppercase tracking-wider text-zinc-400">Today</p>
+            <h2 id="overviewDateLabel" class="mt-0.5 text-2xl font-semibold tracking-tight text-zinc-900">--</h2>
           </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Date</label>
-            <input id="attDateInput" type="date" onchange="renderAttendance()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
+          <button onclick="switchTab('attendance')" class="rounded-xl bg-zinc-900 px-4 py-2 text-xs font-medium text-white hover:bg-zinc-800 active:scale-[0.98] transition">
+            Take attendance
+          </button>
+        </div>
+
+        <!-- Minimal Stats Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
+            <p class="text-xs text-zinc-500">Present</p>
+            <p id="statPresent" class="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-900">0</p>
+          </div>
+          <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
+            <p class="text-xs text-zinc-500">Absent</p>
+            <p id="statAbsent" class="mt-1.5 text-2xl font-semibold tracking-tight text-rose-600">0</p>
+          </div>
+          <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
+            <p class="text-xs text-zinc-500">Late</p>
+            <p id="statLate" class="mt-1.5 text-2xl font-semibold tracking-tight text-amber-600">0</p>
+          </div>
+          <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
+            <p class="text-xs text-zinc-500">Excused</p>
+            <p id="statExcused" class="mt-1.5 text-2xl font-semibold tracking-tight text-sky-600">0</p>
           </div>
         </div>
 
-        <!-- Holiday / Suspended Controls -->
-        <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-3 border border-slate-200">
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
-            <input id="attHolidayToggle" type="checkbox" onchange="toggleHolidayDay()" class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-            <span>Holiday / Suspended Day</span>
-          </label>
-          <input id="attHolidayNote" type="text" placeholder="Reason (e.g., Typhoon, Holiday)" onchange="updateHolidayNote()" class="flex-1 min-w-[180px] rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
+        <!-- Class List -->
+        <div class="rounded-2xl border border-zinc-200/80 bg-white overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-3 border-b border-zinc-100">
+            <div>
+              <h3 class="text-sm font-semibold text-zinc-900">Classes</h3>
+              <p id="overviewClassSummary" class="text-[11px] text-zinc-400">0 classes • 0 students</p>
+            </div>
+            <button onclick="switchTab('classes')" class="text-xs font-medium text-indigo-600 hover:underline">Manage</button>
+          </div>
+          <div id="overviewClassList" class="divide-y divide-zinc-100"></div>
+        </div>
+      </section>
+
+      <!-- ATTENDANCE TAB -->
+      <section id="tab-attendance" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-4 space-y-3">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Class</label>
+              <select id="attClassSelect" onchange="renderAttendance()" class="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-500 mb-1">Date</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="shiftAttDate(-1)" class="rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50" title="Previous day">←</button>
+                <input id="attDateInput" type="date" onchange="renderAttendance()" class="flex-1 rounded-xl border border-zinc-200 bg-zinc-50/70 px-2.5 py-2 text-sm text-zinc-900 focus:border-indigo-500 focus:bg-white focus:outline-none" />
+                <button type="button" onclick="shiftAttDate(0)" class="rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50">Today</button>
+                <button type="button" onclick="shiftAttDate(1)" class="rounded-xl border border-zinc-200 bg-white px-2.5 py-2 text-xs font-medium text-zinc-600 hover:bg-zinc-50" title="Next day">→</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-zinc-100">
+            <div class="flex items-center gap-2">
+              <button onclick="markAllPresent()" class="rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 transition">Mark all present</button>
+              <label class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-200 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-600 cursor-pointer">
+                <input id="attHolidayToggle" type="checkbox" onchange="toggleHolidayDay()" class="h-3.5 w-3.5 rounded border-zinc-300 text-indigo-600 focus:ring-indigo-500" />
+                <span>No class</span>
+              </label>
+            </div>
+            <input id="attSearch" type="search" placeholder="Search student..." oninput="renderAttendance()" class="w-full sm:w-48 rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-xs focus:border-indigo-500 focus:bg-white focus:outline-none" />
+          </div>
+
+          <div id="holidayNoteWrap" class="hidden">
+            <input id="attHolidayNote" type="text" placeholder="Reason (e.g., Holiday, Class Suspension)" onchange="updateHolidayNote()" class="w-full rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 text-xs text-amber-900 placeholder:text-amber-700/60 focus:border-amber-400 focus:outline-none" />
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="markAllPresent()" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition">Mark All Present</button>
-          <input id="attSearch" type="search" placeholder="Search student..." oninput="renderAttendance()" class="flex-1 min-w-[160px] rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:border-indigo-500 focus:outline-none" />
-        </div>
-      </div>
+        <div id="attHolidayBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 font-medium"></div>
+        <div id="attList" class="rounded-2xl border border-zinc-200/80 bg-white divide-y divide-zinc-100 overflow-hidden"></div>
+      </section>
 
-      <div id="attHolidayBanner" class="hidden rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800 font-medium"></div>
-      <div id="attList" class="space-y-2.5"></div>
-    </section>
-
-    <!-- MY CLASSES TAB -->
-    <section id="tab-classes" class="tab-panel hidden space-y-4">
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h3 class="text-sm font-bold text-slate-900">Add New Class</h3>
-        <div class="mt-3 flex flex-wrap gap-2">
-          <input id="newClassName" type="text" placeholder="e.g., Grade 6 - Rizal" class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
-          <input id="newClassSubject" type="text" placeholder="Subject / Advisory (optional)" class="flex-1 min-w-[180px] rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
-          <button onclick="addClass()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition">Add Class</button>
+      <!-- CLASSES TAB -->
+      <section id="tab-classes" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-4">
+          <h3 class="text-sm font-semibold text-zinc-900">New class</h3>
+          <div class="mt-3 flex flex-wrap gap-2">
+            <input id="newClassName" type="text" placeholder="Section name (e.g., Grade 6 - Rizal)" class="flex-1 min-w-[180px] rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+            <input id="newClassSubject" type="text" placeholder="Subject / Advisory" class="flex-1 min-w-[150px] rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+            <button onclick="addClass()" class="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 transition">Add</button>
+          </div>
         </div>
-      </div>
-      <div id="classesList" class="space-y-2.5"></div>
-    </section>
+        <div id="classesList" class="rounded-2xl border border-zinc-200/80 bg-white divide-y divide-zinc-100 overflow-hidden"></div>
+      </section>
 
-    <!-- STUDENTS TAB -->
-    <section id="tab-students" class="tab-panel hidden space-y-4">
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-900">Manage Students</h3>
-          <select id="stuClassSelect" onchange="renderStudents()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"></select>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <input id="newStudentName" type="text" placeholder="Last Name, First Name" class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none" />
-          <button onclick="addStudent()" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 transition">Add Student</button>
-        </div>
-      </div>
-      <div id="studentsList" class="space-y-2"></div>
-    </section>
-
-    <!-- REPORTS TAB -->
-    <section id="tab-reports" class="tab-panel hidden space-y-4">
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Cloud Sync Controls</h3>
-            <p id="lastSyncInfo" class="text-xs text-slate-500">Real-time sync is active automatically.</p>
+      <!-- STUDENTS TAB -->
+      <section id="tab-students" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-zinc-900">Students</h3>
+            <select id="stuClassSelect" onchange="renderStudents()" class="rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-xs font-medium focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="uploadToCloud(true)" class="rounded-xl bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700 transition">Upload Local Data</button>
-            <button onclick="pullFromCloud(true)" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Pull Latest from Cloud</button>
+            <input id="newStudentName" type="text" placeholder="Last Name, First Name" onkeydown="if(event.key==='Enter') addStudent()" class="flex-1 min-w-[180px] rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-sm focus:border-indigo-500 focus:bg-white focus:outline-none" />
+            <button onclick="addStudent()" class="rounded-xl bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-800 transition">Add</button>
           </div>
+          <details class="pt-1">
+            <summary class="cursor-pointer text-xs font-medium text-indigo-600 hover:underline">Bulk paste class list</summary>
+            <div class="mt-2 space-y-2">
+              <textarea id="bulkStudentsInput" rows="4" placeholder="One student name per line..." class="w-full rounded-xl border border-zinc-200 bg-zinc-50/70 p-3 text-xs focus:border-indigo-500 focus:bg-white focus:outline-none"></textarea>
+              <button onclick="bulkAddStudents()" class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Import names</button>
+            </div>
+          </details>
         </div>
-      </div>
+        <div id="studentsList" class="rounded-2xl border border-zinc-200/80 bg-white divide-y divide-zinc-100 overflow-hidden"></div>
+      </section>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
+      <!-- REPORTS TAB -->
+      <section id="tab-reports" class="tab-panel hidden space-y-4">
+        <div class="rounded-2xl border border-zinc-200/80 bg-white p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Export & Backup</h3>
-            <p class="text-xs text-slate-500">Download attendance reports or save a local JSON backup.</p>
+            <h3 class="text-sm font-semibold text-zinc-900">Sync & Backup</h3>
+            <p id="lastSyncInfo" class="text-[11px] text-zinc-400">Real-time sync is active.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="exportCSV()" class="rounded-xl bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition">Export CSV</button>
-            <button onclick="downloadBackup()" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">Download JSON Backup</button>
-            <label class="cursor-pointer rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
-              Restore JSON
+            <button onclick="uploadToCloud(true)" class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Push to cloud</button>
+            <button onclick="pullFromCloud(true)" class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">Pull latest</button>
+            <button onclick="exportCSV()" class="rounded-xl bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800">Export CSV</button>
+            <button onclick="downloadBackup()" class="rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">JSON Backup</button>
+            <label class="cursor-pointer rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50">
+              Restore
               <input type="file" accept=".json" onchange="restoreBackup(event)" class="hidden" />
             </label>
           </div>
         </div>
-      </div>
 
-      <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm font-bold text-slate-900">Cumulative Report</h3>
-          <select id="repClassSelect" onchange="renderReports()" class="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm focus:border-indigo-500 focus:outline-none"></select>
+        <div class="rounded-2xl border border-zinc-200/80 bg-white overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-zinc-100">
+            <h3 class="text-sm font-semibold text-zinc-900">Cumulative Report</h3>
+            <select id="repClassSelect" onchange="renderReports()" class="rounded-xl border border-zinc-200 bg-zinc-50/70 px-3 py-1.5 text-xs font-medium focus:border-indigo-500 focus:bg-white focus:outline-none"></select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-zinc-100 text-zinc-400">
+                  <th class="py-2.5 pl-4 pr-3 font-medium">Student</th>
+                  <th class="py-2.5 px-2 text-center font-medium">P</th>
+                  <th class="py-2.5 px-2 text-center font-medium">A</th>
+                  <th class="py-2.5 px-2 text-center font-medium">L</th>
+                  <th class="py-2.5 px-2 text-center font-medium">E</th>
+                  <th class="py-2.5 pl-2 pr-4 text-right font-medium">Rate</th>
+                </tr>
+              </thead>
+              <tbody id="reportsTableBody" class="divide-y divide-zinc-100"></tbody>
+            </table>
+          </div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead>
-              <tr class="border-b border-slate-200 text-slate-500">
-                <th class="py-2 pr-3 font-semibold">Student</th>
-                <th class="py-2 px-2 text-center font-semibold text-emerald-700">P</th>
-                <th class="py-2 px-2 text-center font-semibold text-rose-700">A</th>
-                <th class="py-2 px-2 text-center font-semibold text-amber-700">L</th>
-                <th class="py-2 px-2 text-center font-semibold text-sky-700">E</th>
-                <th class="py-2 pl-2 text-right font-semibold">Rate</th>
-              </tr>
-            </thead>
-            <tbody id="reportsTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
+      </section>
+
+    </main>
+
+    <!-- Minimal Bottom Navigation -->
+    <nav class="safe-bottom fixed bottom-0 left-0 right-0 z-30 border-t border-zinc-200/80 bg-white/90 backdrop-blur-md">
+      <div class="mx-auto grid max-w-4xl grid-cols-5">
+        <button data-tab="overview" onclick="switchTab('overview')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-zinc-900">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+          <span>Overview</span>
+        </button>
+        <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-zinc-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Attendance</span>
+        </button>
+        <button data-tab="classes" onclick="switchTab('classes')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-zinc-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25"/></svg>
+          <span>Classes</span>
+        </button>
+        <button data-tab="students" onclick="switchTab('students')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-zinc-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+          <span>Students</span>
+        </button>
+        <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[10px] font-medium text-zinc-400">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+          <span>Reports</span>
+        </button>
       </div>
-    </section>
+    </nav>
+  </div>
 
-  </main>
-
-  <!-- FIXED BOTTOM NAVIGATION -->
-  <nav class="bottom-nav fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-md">
-    <div class="mx-auto grid max-w-5xl grid-cols-5">
-      <button data-tab="overview" onclick="switchTab('overview')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-indigo-600">
-        <span>🏠</span><span>Overview</span>
-      </button>
-      <button data-tab="attendance" onclick="switchTab('attendance')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500">
-        <span>✅</span><span>Attendance</span>
-      </button>
-      <button data-tab="classes" onclick="switchTab('classes')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500">
-        <span>📚</span><span>Classes</span>
-      </button>
-      <button data-tab="students" onclick="switchTab('students')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500">
-        <span>👥</span><span>Students</span>
-      </button>
-      <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold text-slate-500">
-        <span>📊</span><span>Reports</span>
-      </button>
-    </div>
-  </nav>
+  <!-- Toast Notification -->
+  <div id="toast" class="pointer-events-none fixed bottom-20 left-1/2 z-50 -translate-x-1/2 rounded-full bg-zinc-900 px-4 py-2 text-xs font-medium text-white opacity-0 shadow-lg transition-opacity duration-200"></div>
 
   <script>
     // =========================================================================
@@ -327,12 +347,13 @@
     const db = firebase.firestore();
 
     // =========================================================================
-    // STATE MANAGEMENT
+    // STATE & STORAGE
     // =========================================================================
-    const STORAGE_KEY = "attendance_checker_data_v2";
-    let authMode = "signin"; // 'signin' | 'signup'
+    const STORAGE_KEY = "attendance_checker_data_v3";
+    let authMode = "signin";
     let unsubscribeSnapshot = null;
     let syncTimer = null;
+    let toastTimer = null;
     let isRemoteUpdate = false;
     let userDocRef = null;
 
@@ -359,7 +380,7 @@
 
     function loadLocalData() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("attendance_checker_data_v2");
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.classes)) return parsed;
@@ -374,31 +395,36 @@
       if (pushToCloud && auth.currentUser && userDocRef && !isRemoteUpdate) {
         setSyncStatus("syncing");
         clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => {
-          uploadToCloud(false);
-        }, 350);
+        syncTimer = setTimeout(() => uploadToCloud(false), 350);
       }
     }
 
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("opacity-0"), 2200);
+    }
+
     // =========================================================================
-    // EMAIL / PASSWORD AUTHENTICATION
+    // SEPARATE AUTH INTERFACE
     // =========================================================================
     function setAuthMode(mode) {
       authMode = mode;
       const isSignUp = mode === "signup";
       document.getElementById("modeSignInBtn").className = isSignUp
-        ? "rounded-lg py-1.5 text-xs font-semibold text-slate-500 transition"
-        : "rounded-lg bg-white py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition";
+        ? "rounded-lg py-1.5 text-xs font-medium text-zinc-500 transition"
+        : "rounded-lg bg-white py-1.5 text-xs font-semibold text-zinc-900 shadow-sm transition";
       document.getElementById("modeSignUpBtn").className = isSignUp
-        ? "rounded-lg bg-white py-1.5 text-xs font-semibold text-indigo-600 shadow-sm transition"
-        : "rounded-lg py-1.5 text-xs font-semibold text-slate-500 transition";
-
+        ? "rounded-lg bg-white py-1.5 text-xs font-semibold text-zinc-900 shadow-sm transition"
+        : "rounded-lg py-1.5 text-xs font-medium text-zinc-500 transition";
       document.getElementById("confirmPasswordWrap").classList.toggle("hidden", !isSignUp);
       document.getElementById("forgotPassBtn").classList.toggle("hidden", isSignUp);
       document.getElementById("authSubmitBtn").textContent = isSignUp ? "Create Account" : "Sign In";
       document.getElementById("authSubtitle").textContent = isSignUp
         ? "Create an account with your own password"
-        : "Sign in to sync your classes across devices";
+        : "Sign in to access your classes";
       clearAuthMessages();
     }
 
@@ -424,7 +450,6 @@
     async function handleAuthSubmit(e) {
       e.preventDefault();
       clearAuthMessages();
-
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       const confirmPass = document.getElementById("authConfirmPassword").value;
@@ -436,7 +461,7 @@
       }
 
       btn.disabled = true;
-      btn.textContent = authMode === "signup" ? "Creating account..." : "Signing in...";
+      btn.textContent = authMode === "signup" ? "Creating..." : "Signing in...";
 
       try {
         if (authMode === "signup") {
@@ -455,12 +480,12 @@
     async function handleForgotPassword() {
       const email = document.getElementById("authEmail").value.trim();
       if (!email) {
-        showAuthError("Enter your email address above first, then tap Forgot password.");
+        showAuthError("Enter your email address above first.");
         return;
       }
       try {
         await auth.sendPasswordResetEmail(email);
-        showAuthSuccess("Password reset link sent to " + email + ". Check your inbox.");
+        showAuthSuccess("Password reset link sent to " + email + ".");
       } catch (err) {
         showAuthError(friendlyAuthError(err));
       }
@@ -468,70 +493,56 @@
 
     function friendlyAuthError(err) {
       const code = err.code || "";
-      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
-        return "Incorrect email or password.";
-      }
-      if (code === "auth/email-already-in-use") {
-        return "An account with this email already exists. Switch to Sign In.";
-      }
-      if (code === "auth/weak-password") {
-        return "Password must be at least 6 characters.";
-      }
-      if (code === "auth/operation-not-allowed") {
-        return "Email/Password sign-in is not enabled yet in Firebase Console → Authentication → Sign-in method.";
-      }
+      if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") return "Incorrect email or password.";
+      if (code === "auth/email-already-in-use") return "This email already has an account. Switch to Sign In.";
+      if (code === "auth/weak-password") return "Password must be at least 6 characters.";
+      if (code === "auth/operation-not-allowed") return "Enable Email/Password in Firebase Console → Authentication → Sign-in method.";
       return err.message || "Authentication failed.";
     }
 
     function signOutUser() {
-      if (unsubscribeSnapshot) {
-        unsubscribeSnapshot();
-        unsubscribeSnapshot = null;
-      }
+      if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
       userDocRef = null;
       auth.signOut();
     }
 
     auth.onAuthStateChanged((user) => {
-      const overlay = document.getElementById("authOverlay");
-      const signOutBtn = document.getElementById("signOutBtn");
-      const subtitle = document.getElementById("headerSubtitle");
+      document.getElementById("bootView").classList.add("hidden");
+      const authView = document.getElementById("authView");
+      const appShell = document.getElementById("appShell");
 
       if (user) {
+        authView.classList.add("hidden");
+        appShell.classList.remove("hidden");
+        document.getElementById("headerSubtitle").textContent = user.email || "Signed in";
         userDocRef = db.collection("users").doc(user.uid).collection("data").doc("mainData");
-        overlay.classList.add("hidden");
-        signOutBtn.classList.remove("hidden");
-        subtitle.textContent = user.email || "Signed in";
+        refreshAllViews();
         startCloudSync();
       } else {
+        if (unsubscribeSnapshot) { unsubscribeSnapshot(); unsubscribeSnapshot = null; }
         userDocRef = null;
-        if (unsubscribeSnapshot) {
-          unsubscribeSnapshot();
-          unsubscribeSnapshot = null;
-        }
-        overlay.classList.remove("hidden");
-        signOutBtn.classList.add("hidden");
-        subtitle.textContent = "Sign in required";
+        appShell.classList.add("hidden");
+        authView.classList.remove("hidden");
         setSyncStatus("offline");
       }
     });
 
     // =========================================================================
-    // CLOUD SYNC (FIRESTORE)
+    // CLOUD SYNC
     // =========================================================================
     function setSyncStatus(state, note) {
       const dot = document.getElementById("syncDot");
       const text = document.getElementById("syncText");
       const info = document.getElementById("lastSyncInfo");
       if (state === "synced") {
-        dot.className = "h-2 w-2 rounded-full bg-emerald-500";
+        dot.className = "h-1.5 w-1.5 rounded-full bg-emerald-500";
         text.textContent = "Synced";
-        if (info) info.textContent = note || `Last synced at ${new Date().toLocaleTimeString()}`;
+        if (info) info.textContent = note || `Synced at ${new Date().toLocaleTimeString()}`;
       } else if (state === "syncing") {
-        dot.className = "h-2 w-2 rounded-full bg-amber-400 animate-pulse";
-        text.textContent = "Syncing...";
+        dot.className = "h-1.5 w-1.5 rounded-full bg-amber-400 animate-pulse";
+        text.textContent = "Syncing";
       } else {
-        dot.className = "h-2 w-2 rounded-full bg-slate-400";
+        dot.className = "h-1.5 w-1.5 rounded-full bg-zinc-400";
         text.textContent = "Offline";
         if (info && note) info.textContent = note;
       }
@@ -541,57 +552,47 @@
       if (!userDocRef) return;
       if (unsubscribeSnapshot) unsubscribeSnapshot();
       setSyncStatus("syncing");
-
       unsubscribeSnapshot = userDocRef.onSnapshot(
         (doc) => {
           if (doc.exists) {
             const remote = doc.data();
             if (remote && Array.isArray(remote.classes)) {
-              const remoteTime = Number(remote.updatedAt || 0);
-              const localTime = Number(appData.updatedAt || 0);
-              if (remoteTime >= localTime || localTime === 0) {
+              const rTime = Number(remote.updatedAt || 0);
+              const lTime = Number(appData.updatedAt || 0);
+              if (rTime >= lTime || lTime === 0) {
                 isRemoteUpdate = true;
                 appData = remote;
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                 refreshAllViews();
                 isRemoteUpdate = false;
               } else {
-                // Local data is newer; push it to cloud
                 uploadToCloud(false);
                 return;
               }
             }
             setSyncStatus("synced");
           } else {
-            // First time for this account: upload current local data
             uploadToCloud(false);
           }
         },
         (err) => {
-          console.error("Firestore sync error:", err);
-          setSyncStatus("offline", "Sync blocked: " + (err.code || err.message));
+          console.error("Sync error:", err);
+          setSyncStatus("offline", "Sync error: " + (err.code || err.message));
         }
       );
     }
 
-    function uploadToCloud(showAlert) {
+    function uploadToCloud(notify) {
       if (!auth.currentUser || !userDocRef) return;
       setSyncStatus("syncing");
       appData.updatedAt = Date.now();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
       userDocRef.set(appData)
-        .then(() => {
-          setSyncStatus("synced");
-          if (showAlert) alert("Local data uploaded to cloud successfully.");
-        })
-        .catch((err) => {
-          console.error(err);
-          setSyncStatus("offline", "Upload failed: " + (err.code || err.message));
-          if (showAlert) alert("Upload failed: " + err.message);
-        });
+        .then(() => { setSyncStatus("synced"); if (notify) showToast("Uploaded to cloud"); })
+        .catch((err) => { setSyncStatus("offline", "Upload failed: " + (err.code || err.message)); if (notify) showToast("Upload failed"); });
     }
 
-    function pullFromCloud(showAlert) {
+    function pullFromCloud(notify) {
       if (!auth.currentUser || !userDocRef) return;
       setSyncStatus("syncing");
       userDocRef.get()
@@ -603,56 +604,56 @@
             refreshAllViews();
             isRemoteUpdate = false;
             setSyncStatus("synced");
-            if (showAlert) alert("Pulled latest data from cloud.");
+            if (notify) showToast("Pulled latest data");
           } else {
             setSyncStatus("synced");
-            if (showAlert) alert("No cloud data found yet for this account.");
+            if (notify) showToast("No cloud data yet");
           }
         })
-        .catch((err) => {
-          console.error(err);
-          setSyncStatus("offline", "Pull failed: " + (err.code || err.message));
-          if (showAlert) alert("Pull failed: " + err.message);
-        });
+        .catch((err) => { setSyncStatus("offline", "Pull failed: " + (err.code || err.message)); if (notify) showToast("Pull failed"); });
     }
 
-    // Re-sync automatically when device regains internet
-    window.addEventListener("online", () => {
-      if (auth.currentUser && userDocRef) startCloudSync();
-    });
-    window.addEventListener("offline", () => {
-      setSyncStatus("offline", "No internet connection. Changes are saved locally.");
-    });
+    window.addEventListener("online", () => { if (auth.currentUser && userDocRef) startCloudSync(); });
+    window.addEventListener("offline", () => setSyncStatus("offline", "No internet. Saved locally."));
 
     // =========================================================================
-    // NAVIGATION & HELPERS
+    // HELPERS & NAVIGATION
     // =========================================================================
     function getTodayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    function shiftAttDate(days) {
+      const input = document.getElementById("attDateInput");
+      if (days === 0) {
+        input.value = getTodayISO();
+      } else {
+        const base = input.value ? new Date(input.value + "T00:00:00") : new Date();
+        base.setDate(base.getDate() + days);
+        input.value = `${base.getFullYear()}-${String(base.getMonth() + 1).padStart(2, "0")}-${String(base.getDate()).padStart(2, "0")}`;
+      }
+      renderAttendance();
+    }
+
     function switchTab(tabName) {
       document.querySelectorAll(".tab-panel").forEach((el) => el.classList.add("hidden"));
       document.getElementById(`tab-${tabName}`).classList.remove("hidden");
-
       document.querySelectorAll(".nav-btn").forEach((btn) => {
         const active = btn.dataset.tab === tabName;
-        btn.classList.toggle("text-indigo-600", active);
-        btn.classList.toggle("text-slate-500", !active);
+        btn.classList.toggle("text-zinc-900", active);
+        btn.classList.toggle("font-semibold", active);
+        btn.classList.toggle("text-zinc-400", !active);
+        btn.classList.toggle("font-medium", !active);
       });
-
       refreshAllViews();
     }
 
     function syncClassSelects() {
-      const ids = ["attClassSelect", "stuClassSelect", "repClassSelect"];
-      ids.forEach((id) => {
+      ["attClassSelect", "stuClassSelect", "repClassSelect"].forEach((id) => {
         const sel = document.getElementById(id);
         const prev = sel.value;
-        sel.innerHTML = appData.classes
-          .map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`)
-          .join("");
+        sel.innerHTML = appData.classes.map((c) => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join("");
         if (prev && appData.classes.some((c) => c.id === prev)) sel.value = prev;
       });
     }
@@ -661,20 +662,16 @@
       return String(str || "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
     }
 
-    function getDayKey(classId, date) {
-      return `${classId}_${date}`;
-    }
+    function getDayKey(classId, date) { return `${classId}_${date}`; }
 
     function ensureDayRecord(classId, date) {
       const key = getDayKey(classId, date);
-      if (!appData.attendance[key]) {
-        appData.attendance[key] = { status: {}, isHoliday: false, holidayNote: "" };
-      }
+      if (!appData.attendance[key]) appData.attendance[key] = { status: {}, isHoliday: false, holidayNote: "" };
       return appData.attendance[key];
     }
 
     // =========================================================================
-    // RENDER FUNCTIONS
+    // RENDERING
     // =========================================================================
     function refreshAllViews() {
       syncClassSelects();
@@ -687,9 +684,7 @@
 
     function renderOverview() {
       const today = getTodayISO();
-      document.getElementById("overviewDateLabel").textContent = new Date().toLocaleDateString(undefined, {
-        weekday: "long", month: "short", day: "numeric", year: "numeric"
-      });
+      document.getElementById("overviewDateLabel").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
 
       let p = 0, a = 0, l = 0, e = 0, totalStudents = 0;
       appData.classes.forEach((c) => {
@@ -713,14 +708,14 @@
 
       document.getElementById("overviewClassList").innerHTML = appData.classes.length
         ? appData.classes.map((c) => `
-            <div class="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
+            <div class="flex items-center justify-between px-4 py-3 hover:bg-zinc-50 transition">
               <div>
-                <p class="text-xs font-bold text-slate-800">${escapeHtml(c.name)}</p>
-                <p class="text-[11px] text-slate-500">${c.students.length} students</p>
+                <p class="text-sm font-medium text-zinc-900">${escapeHtml(c.name)}</p>
+                <p class="text-[11px] text-zinc-400">${escapeHtml(c.subject || "General")} • ${c.students.length} students</p>
               </div>
-              <button onclick="document.getElementById('attClassSelect').value='${c.id}'; switchTab('attendance')" class="text-xs font-semibold text-indigo-600 hover:underline">Check →</button>
+              <button onclick="document.getElementById('attClassSelect').value='${c.id}'; switchTab('attendance')" class="text-xs font-medium text-indigo-600 hover:underline">Open →</button>
             </div>`).join("")
-        : `<p class="text-xs text-slate-400">No classes yet.</p>`;
+        : `<p class="px-4 py-6 text-center text-xs text-zinc-400">No classes yet.</p>`;
     }
 
     function renderAttendance() {
@@ -733,20 +728,22 @@
       const cls = appData.classes.find((c) => c.id === classId);
       const listEl = document.getElementById("attList");
       const bannerEl = document.getElementById("attHolidayBanner");
+      const noteWrap = document.getElementById("holidayNoteWrap");
       const holToggle = document.getElementById("attHolidayToggle");
       const holNote = document.getElementById("attHolidayNote");
 
       if (!cls) {
-        listEl.innerHTML = `<p class="text-sm text-slate-500">Add a class first.</p>`;
+        listEl.innerHTML = `<p class="px-4 py-8 text-center text-xs text-zinc-400">Add a class first.</p>`;
         return;
       }
 
       const rec = appData.attendance[getDayKey(classId, date)] || { status: {}, isHoliday: false, holidayNote: "" };
       holToggle.checked = !!rec.isHoliday;
       holNote.value = rec.holidayNote || "";
+      noteWrap.classList.toggle("hidden", !rec.isHoliday);
 
       if (rec.isHoliday) {
-        bannerEl.textContent = `Holiday / Suspended Day${rec.holidayNote ? ": " + rec.holidayNote : ""}`;
+        bannerEl.textContent = `No class${rec.holidayNote ? " — " + rec.holidayNote : ""}`;
         bannerEl.classList.remove("hidden");
         listEl.innerHTML = "";
         return;
@@ -755,25 +752,25 @@
 
       const students = cls.students.filter((s) => s.name.toLowerCase().includes(q));
       if (!students.length) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No matching students.</p>`;
+        listEl.innerHTML = `<p class="px-4 py-8 text-center text-xs text-zinc-400">No students found.</p>`;
         return;
       }
 
       listEl.innerHTML = students.map((s) => {
         const entry = rec.status[s.id] || { state: "", remark: "" };
-        const btn = (code, label, activeCls) => `
-          <button onclick="setAttendance('${classId}','${date}','${s.id}','${code}')" class="rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${entry.state === code ? activeCls : "bg-slate-100 text-slate-600 hover:bg-slate-200"}">${label}</button>`;
+        const btn = (code, activeCls) => `
+          <button onclick="setAttendance('${classId}','${date}','${s.id}','${code}')" class="h-8 w-8 rounded-lg text-xs font-semibold transition ${entry.state === code ? activeCls : "bg-zinc-100 text-zinc-500 hover:bg-zinc-200"}">${code}</button>`;
         return `
-          <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <div class="min-w-0">
-              <p class="text-sm font-semibold text-slate-900 truncate">${escapeHtml(s.name)}</p>
-              <input type="text" value="${escapeHtml(entry.remark)}" placeholder="Remarks (optional)" onchange="setRemark('${classId}','${date}','${s.id}',this.value)" class="mt-1 w-full sm:w-56 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] focus:border-indigo-500 focus:outline-none" />
+          <div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-zinc-900 truncate">${escapeHtml(s.name)}</p>
+              <input type="text" value="${escapeHtml(entry.remark)}" placeholder="Add remark..." onchange="setRemark('${classId}','${date}','${s.id}',this.value)" class="mt-0.5 w-full sm:w-60 bg-transparent text-[11px] text-zinc-500 placeholder:text-zinc-300 focus:outline-none focus:text-zinc-800" />
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              ${btn("P", "P", "bg-emerald-600 text-white")}
-              ${btn("A", "A", "bg-rose-600 text-white")}
-              ${btn("L", "L", "bg-amber-500 text-white")}
-              ${btn("E", "E", "bg-sky-600 text-white")}
+              ${btn("P", "bg-emerald-600 text-white")}
+              ${btn("A", "bg-rose-600 text-white")}
+              ${btn("L", "bg-amber-500 text-white")}
+              ${btn("E", "bg-sky-600 text-white")}
             </div>
           </div>`;
       }).join("");
@@ -808,6 +805,7 @@
       saveData();
       renderAttendance();
       renderOverview();
+      showToast("All marked present");
     }
 
     function toggleHolidayDay() {
@@ -835,14 +833,14 @@
     function renderClasses() {
       document.getElementById("classesList").innerHTML = appData.classes.length
         ? appData.classes.map((c) => `
-            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm flex items-center justify-between gap-2">
+            <div class="px-4 py-3.5 flex items-center justify-between gap-2">
               <div>
-                <p class="text-sm font-bold text-slate-900">${escapeHtml(c.name)}</p>
-                <p class="text-xs text-slate-500">${escapeHtml(c.subject || "General")} • ${c.students.length} students</p>
+                <p class="text-sm font-medium text-zinc-900">${escapeHtml(c.name)}</p>
+                <p class="text-[11px] text-zinc-400">${escapeHtml(c.subject || "General")} • ${c.students.length} students</p>
               </div>
-              <button onclick="deleteClass('${c.id}')" class="rounded-lg bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-100">Delete</button>
+              <button onclick="deleteClass('${c.id}')" class="text-xs font-medium text-zinc-400 hover:text-rose-600 transition">Delete</button>
             </div>`).join("")
-        : `<p class="text-xs text-slate-400 text-center py-6">No classes added yet.</p>`;
+        : `<p class="px-4 py-8 text-center text-xs text-zinc-400">No classes yet.</p>`;
     }
 
     function addClass() {
@@ -855,6 +853,7 @@
       subEl.value = "";
       saveData();
       refreshAllViews();
+      showToast("Class added");
     }
 
     function deleteClass(id) {
@@ -862,6 +861,7 @@
       appData.classes = appData.classes.filter((c) => c.id !== id);
       saveData();
       refreshAllViews();
+      showToast("Class deleted");
     }
 
     function renderStudents() {
@@ -869,13 +869,13 @@
       const cls = appData.classes.find((c) => c.id === classId);
       const list = document.getElementById("studentsList");
       if (!cls || !cls.students.length) {
-        list.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No students in this class.</p>`;
+        list.innerHTML = `<p class="px-4 py-8 text-center text-xs text-zinc-400">No students in this class.</p>`;
         return;
       }
       list.innerHTML = cls.students.map((s) => `
-        <div class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm flex items-center justify-between gap-2">
-          <span class="text-sm font-medium text-slate-800">${escapeHtml(s.name)}</span>
-          <button onclick="deleteStudent('${classId}','${s.id}')" class="text-xs font-semibold text-rose-600 hover:underline">Remove</button>
+        <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+          <span class="text-sm text-zinc-800">${escapeHtml(s.name)}</span>
+          <button onclick="deleteStudent('${classId}','${s.id}')" class="text-xs font-medium text-zinc-400 hover:text-rose-600 transition">Remove</button>
         </div>`).join("");
     }
 
@@ -892,6 +892,21 @@
       refreshAllViews();
     }
 
+    function bulkAddStudents() {
+      const classId = document.getElementById("stuClassSelect").value;
+      const cls = appData.classes.find((c) => c.id === classId);
+      const box = document.getElementById("bulkStudentsInput");
+      if (!cls) return;
+      const lines = box.value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (!lines.length) return;
+      lines.forEach((name, idx) => cls.students.push({ id: "stu_" + Date.now() + "_" + idx, name }));
+      cls.students.sort((a, b) => a.name.localeCompare(b.name));
+      box.value = "";
+      saveData();
+      refreshAllViews();
+      showToast(`Added ${lines.length} student${lines.length === 1 ? "" : "s"}`);
+    }
+
     function deleteStudent(classId, studentId) {
       const cls = appData.classes.find((c) => c.id === classId);
       if (!cls) return;
@@ -905,7 +920,7 @@
       const cls = appData.classes.find((c) => c.id === classId);
       const tbody = document.getElementById("reportsTableBody");
       if (!cls || !cls.students.length) {
-        tbody.innerHTML = `<tr><td colspan="6" class="py-4 text-center text-slate-400">No data available.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-zinc-400">No data yet.</td></tr>`;
         return;
       }
 
@@ -924,12 +939,12 @@
         const rate = total ? Math.round(((P + L) / total) * 100) + "%" : "—";
         return `
           <tr>
-            <td class="py-2 pr-3 font-medium text-slate-800">${escapeHtml(s.name)}</td>
-            <td class="py-2 px-2 text-center">${P}</td>
-            <td class="py-2 px-2 text-center">${A}</td>
-            <td class="py-2 px-2 text-center">${L}</td>
-            <td class="py-2 px-2 text-center">${E}</td>
-            <td class="py-2 pl-2 text-right font-semibold text-indigo-600">${rate}</td>
+            <td class="py-2.5 pl-4 pr-3 font-medium text-zinc-800">${escapeHtml(s.name)}</td>
+            <td class="py-2.5 px-2 text-center text-zinc-600">${P}</td>
+            <td class="py-2.5 px-2 text-center text-zinc-600">${A}</td>
+            <td class="py-2.5 px-2 text-center text-zinc-600">${L}</td>
+            <td class="py-2.5 px-2 text-center text-zinc-600">${E}</td>
+            <td class="py-2.5 pl-2 pr-4 text-right font-semibold text-zinc-900">${rate}</td>
           </tr>`;
       }).join("");
     }
@@ -977,17 +992,16 @@
           appData = JSON.parse(reader.result);
           saveData();
           refreshAllViews();
-          alert("Backup restored successfully!");
+          showToast("Backup restored");
         } catch (err) {
-          alert("Invalid JSON backup file.");
+          showToast("Invalid JSON file");
         }
       };
       reader.readAsText(file);
     }
 
-    // Init
+    // Init date input
     document.getElementById("attDateInput").value = getTodayISO();
-    refreshAllViews();
   </script>
 </body>
 </html>
